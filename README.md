@@ -34,6 +34,8 @@ Use `npm ci` to install the pinned development tools. Only development, bundling
 | `npm run test:access` | Six screen sizes, lost and muted audio, controls and layout |
 | `npm run test:performance` | Cold start, input, memory, frame timing and audio-clock measurements |
 | `npm run test:editor` | Two ordinary editor constructions for every candidate, in isolated queues |
+| `npm run test:journey` | All 110 results in one offline profile, with normal draws, reloads and a return through fixed sessions |
+| `node lab/quotient.mjs` | Find equivalent worlds under independent changes to the input scales |
 | `npm run test:scene` | Camera, projection, silhouettes and sensory separation |
 | `npm run test:endurance -- 90` | Ninety minutes of real browser persistence and duplicate-submission checks |
 
@@ -49,11 +51,12 @@ Current worlds have a finite preparation and settling horizon. Each model is che
 
 **Development material contains solutions.** The local game server intentionally excludes these files.
 
+- [Validation results and remaining checks](docs/validation.md), [browser timings](docs/performance.md) and [measurements per investigation](docs/frames.csv)
 - [Authoring guide](docs/authoring.md) and [the exact assessment contract](docs/fairness.md)
 - [Browser investigation](docs/browser-investigation.json) captured across a reload before the outcome
 - [Originality register](docs/register.md) and [recorded investigation](docs/investigation.json)
 - [Storage and continuity](docs/continuity.md), [sensory tests](docs/sensory.md) and [six reserved simulations](docs/fixtures.md)
-- [Close comparisons](docs/close-matches.md), [classification tests](docs/recode.md) and [scene measurements](docs/scene.md)
+- [Close comparisons](docs/close-matches.md), [classification tests](docs/recode.md), [two-way transfers](docs/quotient.md) and [scene measurements](docs/scene.md)
 - [Tracer experiments](docs/witness.md) and [upper-level investigations](docs/high.md)
 - [Perception investigations](docs/perception.md) and [interaction investigations](docs/interactions.md)
 

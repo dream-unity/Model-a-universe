@@ -29,13 +29,13 @@ test('rectangular gestures on every plane compile into editable, generalising co
   }
   assert.equal(count,2550)
 })
-test('a three-sheet construction passes with a different drawing order and no solution lookup',()=>{
+test('a three-region construction passes with a different drawing order and no solution lookup',()=>{
   const w=prepare(pilots[0])
   let p=blank()
   for(const [i,plane] of ['xy','yz','xz'].entries()){
     const [a,b]=indices(plane)
     const start=[0,0,0,0],end=start.slice()
-    start[i===2?a:b]=-2;end[i===2?a:b]=2
+    start[i===2?a:b]=1;end[i===2?a:b]=2
     p=draw(w,p,{plane,start,end,name:'Veil '+i,joint:i?'or':'replace'})
   }
   const run=compile(p,w).run

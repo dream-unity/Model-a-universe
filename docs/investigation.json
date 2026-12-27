@@ -2,11 +2,11 @@
   "clock": "Monotonic ticks in a reproducible editor replay. No human data.",
   "trial": {
     "worldId": "u01",
-    "version": 1,
+    "version": 2,
     "v": [
-      -1,
-      1,
-      -1,
+      -2,
+      -2,
+      0,
       0
     ],
     "mark": "ϕ",
@@ -27,26 +27,82 @@
           {
             "id": "@1",
             "name": "Trace 1",
-            "op": "*",
-            "a": "y",
-            "b": "z"
+            "op": "zero",
+            "a": "x",
+            "b": ""
           },
           {
             "id": "@2",
             "name": "Trace 2",
-            "op": "*",
-            "a": "x",
-            "b": "@1"
+            "op": ">",
+            "a": "y",
+            "b": "0"
           },
           {
             "id": "@3",
             "name": "Trace 3",
+            "op": "and",
+            "a": "@1",
+            "b": "@2"
+          },
+          {
+            "id": "@4",
+            "name": "Trace 4",
             "op": "zero",
-            "a": "@2",
+            "a": "y",
             "b": ""
+          },
+          {
+            "id": "@5",
+            "name": "Trace 5",
+            "op": ">",
+            "a": "z",
+            "b": "0"
+          },
+          {
+            "id": "@6",
+            "name": "Trace 6",
+            "op": "and",
+            "a": "@4",
+            "b": "@5"
+          },
+          {
+            "id": "@7",
+            "name": "Trace 7",
+            "op": "zero",
+            "a": "z",
+            "b": ""
+          },
+          {
+            "id": "@8",
+            "name": "Trace 8",
+            "op": ">",
+            "a": "x",
+            "b": "0"
+          },
+          {
+            "id": "@9",
+            "name": "Trace 9",
+            "op": "and",
+            "a": "@7",
+            "b": "@8"
+          },
+          {
+            "id": "@10",
+            "name": "Trace 10",
+            "op": "or",
+            "a": "@6",
+            "b": "@9"
+          },
+          {
+            "id": "@11",
+            "name": "Trace 11",
+            "op": "or",
+            "a": "@3",
+            "b": "@10"
           }
         ],
-        "out": "@3",
+        "out": "@11",
         "guard": ""
       },
       {
@@ -68,26 +124,82 @@
         {
           "id": "@1",
           "name": "Trace 1",
-          "op": "*",
-          "a": "y",
-          "b": "z"
+          "op": "zero",
+          "a": "x",
+          "b": ""
         },
         {
           "id": "@2",
           "name": "Trace 2",
-          "op": "*",
-          "a": "x",
-          "b": "@1"
+          "op": ">",
+          "a": "y",
+          "b": "0"
         },
         {
           "id": "@3",
           "name": "Trace 3",
+          "op": "and",
+          "a": "@1",
+          "b": "@2"
+        },
+        {
+          "id": "@4",
+          "name": "Trace 4",
           "op": "zero",
-          "a": "@2",
+          "a": "y",
           "b": ""
+        },
+        {
+          "id": "@5",
+          "name": "Trace 5",
+          "op": ">",
+          "a": "z",
+          "b": "0"
+        },
+        {
+          "id": "@6",
+          "name": "Trace 6",
+          "op": "and",
+          "a": "@4",
+          "b": "@5"
+        },
+        {
+          "id": "@7",
+          "name": "Trace 7",
+          "op": "zero",
+          "a": "z",
+          "b": ""
+        },
+        {
+          "id": "@8",
+          "name": "Trace 8",
+          "op": ">",
+          "a": "x",
+          "b": "0"
+        },
+        {
+          "id": "@9",
+          "name": "Trace 9",
+          "op": "and",
+          "a": "@7",
+          "b": "@8"
+        },
+        {
+          "id": "@10",
+          "name": "Trace 10",
+          "op": "or",
+          "a": "@6",
+          "b": "@9"
+        },
+        {
+          "id": "@11",
+          "name": "Trace 11",
+          "op": "or",
+          "a": "@3",
+          "b": "@10"
         }
       ],
-      "out": "@3",
+      "out": "@11",
       "guard": ""
     },
     "events": [
@@ -122,8 +234,8 @@
         ],
         "v": [
           -2,
-          0,
           -2,
+          0,
           0
         ],
         "readings": [
@@ -132,26 +244,82 @@
               {
                 "id": "@1",
                 "name": "Trace 1",
-                "op": "*",
-                "a": "y",
-                "b": "z"
+                "op": "zero",
+                "a": "x",
+                "b": ""
               },
               {
                 "id": "@2",
                 "name": "Trace 2",
-                "op": "*",
-                "a": "x",
-                "b": "@1"
+                "op": ">",
+                "a": "y",
+                "b": "0"
               },
               {
                 "id": "@3",
                 "name": "Trace 3",
+                "op": "and",
+                "a": "@1",
+                "b": "@2"
+              },
+              {
+                "id": "@4",
+                "name": "Trace 4",
                 "op": "zero",
-                "a": "@2",
+                "a": "y",
                 "b": ""
+              },
+              {
+                "id": "@5",
+                "name": "Trace 5",
+                "op": ">",
+                "a": "z",
+                "b": "0"
+              },
+              {
+                "id": "@6",
+                "name": "Trace 6",
+                "op": "and",
+                "a": "@4",
+                "b": "@5"
+              },
+              {
+                "id": "@7",
+                "name": "Trace 7",
+                "op": "zero",
+                "a": "z",
+                "b": ""
+              },
+              {
+                "id": "@8",
+                "name": "Trace 8",
+                "op": ">",
+                "a": "x",
+                "b": "0"
+              },
+              {
+                "id": "@9",
+                "name": "Trace 9",
+                "op": "and",
+                "a": "@7",
+                "b": "@8"
+              },
+              {
+                "id": "@10",
+                "name": "Trace 10",
+                "op": "or",
+                "a": "@6",
+                "b": "@9"
+              },
+              {
+                "id": "@11",
+                "name": "Trace 11",
+                "op": "or",
+                "a": "@3",
+                "b": "@10"
               }
             ],
-            "out": "@3",
+            "out": "@11",
             "guard": ""
           },
           {
@@ -169,8 +337,8 @@
           }
         ],
         "predictions": [
-          1,
-          0
+          0,
+          1
         ]
       },
       {
@@ -178,25 +346,11 @@
         "at": 102,
         "v": [
           -2,
-          0,
           -2,
+          0,
           0
         ],
         "index": 1,
-        "outcome": {
-          "result": 1,
-          "guard": null
-        }
-      },
-      {
-        "kind": "sample",
-        "v": [
-          -1,
-          1,
-          -1,
-          0
-        ],
-        "at": 104,
         "outcome": {
           "result": 0,
           "guard": null
@@ -228,9 +382,9 @@
       }
     ],
     "plan": [
-      0,
       1,
-      2,
+      0,
+      0,
       0
     ],
     "notes": "",
@@ -263,56 +417,24 @@
       "mark": "ϕ",
       "question": "When will my mark stop recurring?",
       "predictions": [
-        1,
-        0
+        0,
+        1
       ],
       "retained": "A",
-      "observed": 1,
+      "observed": 0,
       "test": [
         -2,
-        0,
         -2,
+        0,
         0
       ]
     },
     "challenge": [
       {
         "v": [
-          2,
-          1,
-          -2,
-          0
-        ],
-        "actual": {
-          "result": 0,
-          "guard": null
-        },
-        "model": {
-          "result": 0,
-          "guard": null
-        }
-      },
-      {
-        "v": [
-          2,
           0,
+          -1,
           -2,
-          0
-        ],
-        "actual": {
-          "result": 1,
-          "guard": null
-        },
-        "model": {
-          "result": 1,
-          "guard": null
-        }
-      },
-      {
-        "v": [
-          -2,
-          1,
-          2,
           0
         ],
         "actual": {
@@ -328,7 +450,39 @@
         "v": [
           0,
           1,
-          2,
+          -2,
+          0
+        ],
+        "actual": {
+          "result": 1,
+          "guard": null
+        },
+        "model": {
+          "result": 1,
+          "guard": null
+        }
+      },
+      {
+        "v": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "actual": {
+          "result": 0,
+          "guard": null
+        },
+        "model": {
+          "result": 0,
+          "guard": null
+        }
+      },
+      {
+        "v": [
+          1,
+          0,
+          0,
           0
         ],
         "actual": {

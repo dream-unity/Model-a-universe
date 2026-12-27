@@ -29,6 +29,11 @@ const close=()=>sheet.close()
 let store,state,world,draft,trial,stage,hero,mode=null,fixedChoice=1
 let reviewIndex=-1,showResult=null,practice=false,ledger=Promise.resolve(),saving=0,busy=false
 let editorState,crossInfo,visit,insight=null
+// Replays use the submitted model and evidence. Notes, transfer work and
+// new experiments always write to the latest editable draft. IndexedDB
+// returns fresh object identities on each save, even for an unchanged verdict.
+let submitted=null
+const displayed=()=>submitted||draft
 const s=()=>editorState
 const review=()=>reviewIndex>=0
 const program=()=>s().tab===1?draft.readings[s().reading]:draft.model
@@ -81,8 +86,9 @@ function stop(){
 function bar(){
   const live=review()?'Review':practice&&!showResult?'Practice':trial.fixed?'Fixed':'Adaptive'
   const n=trial.level
+  const original=trial.verdict&&!showResult?`<small>Original · ${trial.verdict.result===1?'correct':'incorrect'}</small>`:''
   const status=trial.fixed||review()?'':`<span class="run ${state.run<0?'wrong':''}" aria-label="${Math.abs(state.run)} ${state.run<0?'wrong':'correct'} in a row" title="${Math.abs(state.run)} ${state.run<0?'wrong':'correct'} in a row">${[1,2,3,4,5].map(i=>`<i class="${i<=Math.abs(state.run)?'lit':''}"></i>`).join('')}</span>`
-  return `<div class="statusline"><span>${live} · Level ${n}</span>${status}${!review()&&!trial.fixed&&state.level!==n?`<small>Next · Level ${state.level}</small>`:''}</div>`
+  return `<div class="statusline"><span>${live} · Level ${n}</span>${original}${status}${!review()&&!trial.fixed&&state.level!==n?`<small>Next · Level ${state.level}</small>`:''}</div>`
 }
 function lobby(){
   stop()
@@ -99,7 +105,7 @@ function exhausted(){
 }
 function redraw(){
   stop();visit=(visit||0)+1
-  insight=null
+  insight=null;submitted=null
   if(sheet.open)close()
   if(!state.session&&!review()){lobby();return}
   trial=review()?state.history[reviewIndex]:state.trial
@@ -109,14 +115,14 @@ function redraw(){
   draft=clone(trial.draft)||fresh(world,trial.startedAt)
   practice=review()||!!trial.verdict||trial.practice
   showResult=trial.verdict||null
-  if(showResult&&trial.submission)draft={...clone(trial.submission.answers),notes:draft.notes,transfer:draft.transfer}
+  if(showResult)submitted=clone(trial.submission?.answers||draft)
   editorState={tab:pending(draft)?1:draft.tab||0,reading:draft.reading||0,open:new Set(),undo:[],scaffold:null}
   root.className='play'
   root.innerHTML=topbar(bar(),true)+`<main class="lab">
     <section id="instrument" aria-label="Spatial instrument"></section>
     <section class="bench" aria-label="Investigation"><div id="tabs"></div><div id="work"></div></section>
   </main>`
-  stage=createStage($('#instrument'),world,draft,prefs,audio,{move,signal:notify,
+  stage=createStage($('#instrument'),world,displayed(),prefs,audio,{move,signal:notify,
     maskChanged:()=>panel(),returned:()=>{if(showResult)feedback()}
   })
   if(!trial.draft&&!showResult)save()
@@ -133,8 +139,8 @@ function panel(reset=false){
   const folds=reset?[]:$$('details.fold[open]',area).map(el=>el.querySelector('summary')?.textContent)
   $('#tabs').innerHTML=showResult?'':tabs(s())
   $('#tabs').hidden=!!showResult
-  area.innerHTML=showResult?resultPanel(world,draft,showResult,
-    trial.verdict,mask,showResult!==trial.verdict):workspace(world,draft,s(),mask,practice)
+  area.innerHTML=showResult?resultPanel(world,displayed(),showResult,
+    trial.verdict,mask,!submitted):workspace(world,draft,s(),mask,practice)
   for(const el of $$('details.fold',area))if(folds.includes(el.querySelector('summary')?.textContent))el.open=true
   area.scrollTop=reset?0:top
 }
@@ -204,9 +210,14 @@ async function submit(){
   }
 }
 function toPractice(action){
-  if(trial.draft&&showResult===trial.verdict)draft=clone(trial.draft)
+  submitted=null;insight=null
   showResult=null;practice=true;stage.reset()
   $('.statusline').outerHTML=bar()
+  if(pending(draft)){
+    stage.refresh(draft)
+    goTab(1)
+    return
+  }
   if(action==='redirect')draft.v=world.opening.slice()
   stage.refresh(draft,true)
   goTab(action==='redirect'?0:2)
@@ -291,16 +302,19 @@ async function handle(parts,target){
       })
       break
     }
-    case 'evidence':stage.pause();openEvidence(world,draft,stage.masking());break
+    case 'evidence':stage.pause();openEvidence(world,displayed(),stage.masking());break
     case 'listenBack':{
       close()
-      const e=draft.events[+a]
-      stage.compare(e.v,e.outcome,compile(draft.model,world).run(e.v))
+      const d=displayed(),e=d.events[+a]
+      stage.compare(e.v,e.outcome,compile(d.model,world).run(e.v))
       $('#space').focus()
       break
     }
-    case 'evidenceTracer':if(sheet.open)close()
-    case 'witness':stage.pause();openWitness(world,draft,{audio,mask:stage.masking(),save:()=>{save();panel()}});break
+    case 'evidenceTracer':case 'witness':
+      if(sheet.open)close()
+      if(pending(draft)){notify('Reveal the sealed practice test before sending another tracer.');break}
+      stage.pause();openWitness(world,draft,{audio,mask:stage.masking(),save:()=>{save();panel()}})
+      break
     case 'guide':stage.pause();guide(world);break
     case 'manual':stage.pause();currentPracticeHelp();break
     case 'menu':stage.pause();menu(trial,review());break
@@ -332,7 +346,7 @@ async function handle(parts,target){
       }else await changeSession({type:a})
       break
     }
-    case 'continue':if(review()){reviewIndex=-1;redraw()}else await changeSession({type:'next'});break
+    case 'continue':if(review()){await ledger;reviewIndex=-1;redraw()}else await changeSession({type:'next'});break
     case 'tab':goTab(+a);break
     case 'reset':stage.reset();move(world.opening);stage.start(true);break
     case 'sample':{
@@ -434,7 +448,7 @@ async function handle(parts,target){
     case 'mismatch':feedback();break
     case 'decisive':case 'original':{
       const v=cmd==='decisive'?showResult.distinction.test:world.opening
-      stage.compare(v,simulate(world,v),compile(draft.model,world).run(v));break
+      stage.compare(v,simulate(world,v),compile(displayed().model,world).run(v));break
     }
     case 'revise':case 'redirect':toPractice(cmd);break
     case 'insight':openInsight();break
@@ -450,7 +464,7 @@ function rememberPrefs(){
   document.documentElement.classList.toggle('contrast',prefs.contrast)
   audio.volume(prefs.volume)
   hero?.set({motion:!prefs.reduce,quality:prefs.quality,contrast:prefs.contrast})
-  if(stage){stage.pause();stage.refresh(draft);panel()}
+  if(stage){stage.pause();stage.refresh(displayed());panel()}
 }
 function update(t){
   if(t.id==='claim'){insight.flip=t.value==='1';return}
@@ -548,7 +562,8 @@ import {notation,checkClaim,transforms,transform} from './transfer.mjs'
 function openInsight(){
   stage.pause()
   if(!insight)insight={moves:[],flip:false}
-  const rows=notation(draft.model).filter((item,i)=>compile(draft.model,world).active.has(draft.model.rows[i].id))
+  const {model}=displayed(),{active}=compile(model,world)
+  const rows=notation(model).filter((item,i)=>active.has(model.rows[i].id))
   showSheet('What must always be true?',`
     <p>Your marks are on the left. The right side writes the same relationships in conventional notation.</p>
     <div class="notation">${rows.map(r=>`<div class="between"><strong>${esc(r.name)}</strong><span>${esc(r.expression)}</span></div>`).join('')}</div>
@@ -565,7 +580,7 @@ function openInsight(){
 function prove(){
   if(!insight.moves.length)insight.moves.push($('#transform').value)
   insight.flip=$('#claim').value==='1'
-  const r=checkClaim(world,draft,insight.moves.slice(),insight.flip)
+  const r=checkClaim(world,displayed(),insight.moves.slice(),insight.flip)
   draft.transfer={...draft.transfer,proof:r};save()
   openInsight()
   const s=r.full
@@ -592,6 +607,6 @@ function rehearse(check){
   const v=insight.mind,actual=simulate(world,v)
   draft.transfer={...draft.transfer,mind:{v,answer:+val,actual}};save()
   close();stage.hide(false)
-  stage.compare(v,actual,compile(draft.model,world).run(v))
+  stage.compare(v,actual,compile(displayed().model,world).run(v))
   notify((+val===actual.result?'Your prediction held. ':'The world differed. ')+resultText(world,actual))
 }

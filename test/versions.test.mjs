@@ -17,7 +17,7 @@ test('a model revision cannot silently change an old world, plan or sensory cont
   for(const change of [{sense:'sound'},{opening:w.forecast[0]},{rule:newRule},{goal:{...w.goal,target:1-w.goal.target}}]){
     assert.throws(()=>versions([{...w,...change}],[],previous),/Changed edition/)
   }
-  const next=versions([{...w,version:2,rule:newRule}],[{...w,retired:true}],previous)
+  const next=versions([{...w,version:w.version+1,rule:newRule}],[{...w,retired:true}],previous)
   assert.equal(Object.keys(next).length,2)
   assert.throws(()=>versions([w],[w],previous),/Ambiguous/)
 })

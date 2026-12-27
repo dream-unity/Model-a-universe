@@ -1,3 +1,4 @@
+import {enterOpening} from './opening.mjs'
 // Reproducible instrumentation of a real session. Synthetic input and a
 // headless display are explicitly different from a remote physical device.
 import assert from 'node:assert/strict'
@@ -122,8 +123,8 @@ for(const [name,width,height,dpr,mobile,quality,slow] of profiles){
   await hit('begin');await wait('pin:0')
   const opening=await measure(page,'#space',3250)
   await hit('homeCam');await hit('pin:0');await hit('pin:1');await hit('glyph:0');await hit('question:1');await hit('tab:1')
-  await step(1,'*','x','y');await step(2,'*','@1','z');await step(3,'zero','@2')
-  await set('[data-output=out]','@3');await hit('read:1');await step(1,'>','x','0')
+  await enterOpening(step,set)
+  await hit('read:1');await step(1,'>','x','0')
   await hit('coord:2:1');await hit('seal');await wait('reveal');await hit('reveal');await wait('keep:A')
   const decisive=await measure(page,'#space',3250)
   await hit('keep:A');await hit('tab:3')

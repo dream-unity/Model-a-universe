@@ -20,7 +20,7 @@ node tools/author.mjs --demo
 
 An inspection returns a machine-readable record of the precise law, the plain-language account, its alternatives, projection comparisons, accessible experiments, two editor graphs expressed in prefix notation, opening, assessment, admissible interventions, a failure, art direction and closest comparison. It includes the first complete recorded investigation and the verdict. The two constructions can be recreated with `buildSolution(w, false)` and `buildSolution(w, true)` in `lab/record.mjs`. The [recording](investigation.json) uses logical ticks. Browser sessions use saved timestamps.
 
-For example, the opening of u01 at (1, 1, 0) shows a division. An empty third span alone explains it. So does a gap in any span. A third idea is that the first two spans must agree. Move the gap to the first span and make the other spans unequal. Both narrow accounts now fail. Alternatively grow both surviving spans while leaving the gap where it was, then fill the gap. On the finite instrument, division with all spans present is impossible. Both a zero product and a union of three planes predict the event everywhere. The game also accepts a completely different construction with the same behaviour.
+In the opening of u01, (1, 1, 0) shows a division. An empty third span explains it. So does an empty span releasing a forward neighbour in the order X → Y → Z → X. Hold the depth at zero and reverse X alone. Only the second construction predicts the loss of the split. Now move the gap to Y and turn Z forward. A split with every span nonzero is impossible. A player can draw the three active regions on different planes, or conditionally pass the signed readings and test their maximum. Any equivalent construction can pass.
 
 The demonstration isolates u110, validates it against the other 109 candidates and the historical register, first exhausts the other ten Level 10 entries and then admits u110 to that scratch queue. The profile earns one fixed result. Three independent attacks rename the law, rescale and reorient its inputs across senses, or append dead state. A successful demonstration rejects all three. The command writes no player data and does not deploy anything.
 
@@ -32,12 +32,12 @@ Write a **trusted local JavaScript module** with a default export. The candidate
 export default {
   id:'u9900', version:1, level:1, demand:'absence',
   kind:0, sense:'sight', history:false, shield:false,
-  premise:'An absent span gives the whole room the right to divide.',
+  premise:'An empty span releases the next direction around a cycle. A forward release divides the body.',
   temptation:'Only the last span matters.',
-  experiment:'Move the absence to another direction. Then fill all three.',
-  rule:(x,y,z)=>[x*y*z===0],
-  model:'(zero (* x (* y z)))',
-  alternative:'(or (zero x) (or (zero y) (zero z)))',
+  experiment:'Keep depth empty while reversing the first direction. Move the gap round the cycle.',
+  rule:(x,y,z)=>[x===0&&y>0||y===0&&z>0||z===0&&x>0],
+  model:'(or (and (zero x) (> y 0)) (or (and (zero y) (> z 0)) (and (zero z) (> x 0))))',
+  alternative:'(> (max (if (zero x) y) (max (if (zero y) z) (if (zero z) x))) 0)',
   rival:'(zero z)'
 }
 ```
@@ -65,7 +65,7 @@ The numbered slots in [the design helper](../worlds/design.mjs) describe the ini
 ## Comparison and rejection
 
 1. Run `node tools/author.mjs --pairs` for every direct comparison. The primary effect must stand alone. A decorative detail or a guard cannot rescue identical behaviour. Earlier worlds without history are lifted across every preparation. The screen attempts six axis permutations, eight reflections and six preparation relabellings, considering both event polarities. A separate incidence signature can quarantine suspicious relabellings. Review the [closest comparisons](close-matches.md).
-2. Run `node tools/author.mjs --recode` and `node lab/recode.mjs --pairs`. Look for one-way as well as mutual transfers. Work back from each source to a concrete difference on a public setup. See [the classification review](recode.md). A lossless translation or an old decisive trick warrants rejection. A restricted slice may erase a distinction the original needs. Explain that distinction or keep the proposal out.
+2. Run `node lab/quotient.mjs` for independent axis classifications. Run `node tools/author.mjs --recode` and `node lab/recode.mjs --pairs`. Look for one-way as well as mutual transfers. Work back from each source to a concrete difference on a public setup. See [the classification review](recode.md). A lossless translation or an old decisive trick warrants rejection. A restricted slice may erase a distinction the original needs. Explain that distinction or keep the proposal out.
 3. Review against all six [reserved examples](fixtures.md) and every retained draft. Their full state spaces can differ. The projections in [the comparison adapter](../lab/reserved.mjs) provide executable challenges over a common grid, not a general proof for arbitrary mechanisms.
 4. Test both solutions through the browser controls. Verify the same projection can conceal a genuine depth difference, and that each independent coordinate has a different withheld witness. For combined modes remove each signal in turn. For measurement test a downstream physical consequence after the instrument has gone. Test a false model with correct hand-entered forecasts, a wrong forecast and an unsafe route separately.
 5. Review silhouette, composition, motion, silence, direction and how an intervention feels. Test unaided people at the intended level. Review creative demands across actual sequences, including recognition, skips, switches and demotion. Where originality or recoverability remains uncertain, keep the candidate quarantined. Automated eligibility is only for local testing.

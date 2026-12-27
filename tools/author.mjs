@@ -12,7 +12,7 @@ import {review} from '../lab/review.mjs'
 import {record} from '../lab/record.mjs'
 import {register} from '../lab/history.mjs'
 import {emit} from '../lab/export.mjs'
-import {evaluate,demonstration} from '../lab/admission.mjs'
+import {evaluate,demonstration,sharedMechanisms} from '../lab/admission.mjs'
 import {domain,simulate} from '../src/physics.mjs'
 import {gradeWorld} from '../src/assess.mjs'
 import assert from 'node:assert/strict'
@@ -30,6 +30,7 @@ else if(mode==='--demo')print(demonstration())
 else if(['--check','--write','--inspect','--pairs'].includes(mode)){
   const worlds=books.map(prepare)
   const {total,earlier,orientations,nearest,uncertain,pairs}=screen(worlds,register)
+  uncertain.push(...sharedMechanisms(worlds,register))
   if(uncertain.length){
     print(uncertain)
     throw Error('Quarantined. Review duplicate or ambiguous mechanisms before returning to play.')

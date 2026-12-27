@@ -1,3 +1,4 @@
+import {quotient} from './quotient.mjs'
 import assert from 'node:assert/strict'
 import {prepare} from './setup.mjs'
 import {screen} from './similarity.mjs'
@@ -8,10 +9,25 @@ import {grader} from '../src/assess.mjs'
 import {record} from './record.mjs'
 import {books} from './books.mjs'
 
+// Comparing both ways discards only indistinguishable input ticks. A draft
+// already rejected for copying an earlier survivor stays in the comparison
+// set. It cannot retroactively disqualify that survivor or excuse a new copy.
+export function sharedMechanisms(active,history) {
+  const current=new Set(active.map(w=>w.id))
+  const prior=new Map(history.map(w=>[w.id,w]))
+  const audit=quotient([...active,...history])
+  return audit.matches.filter(({forward:{source,target}})=>{
+    if(!current.has(source)&&!current.has(target))return false
+    if(prior.get(source)?.rejectedCopyOf===target||prior.get(target)?.rejectedCopyOf===source)return false
+    return true
+  })
+}
 export function evaluate(candidate,previous=books) {
   const stripped=screen([candidate],[...previous,...register])
   const closest=stripped.nearest[candidate.id]
   if(stripped.uncertain.length)return {result:'rejected',matches:stripped.uncertain}
+  const matches=sharedMechanisms([candidate],[...previous,...register])
+  if(matches.length)return {result:'rejected',reason:'Equivalent after regrouping the inputs',matches}
   const inspected=review(prepare(candidate))
   // A behavioural screen can flag, but cannot provide independent design review.
   return {result:'eligible for local testing',closest,inspected}

@@ -127,7 +127,7 @@ test('sealed creative evidence must replay with intact observations and strictly
 })
 test('another valid graph and an independent order pass without vocabulary matching',()=>{
   const w=worlds[0],d=get(w)
-  const p=build('(not (and (nz x) (and (nz y) (nz z))))')
+  const p=build('(> (+ (* (zero x) (> y 0)) (+ (* (zero y) (> z 0)) (* (zero z) (> x 0)))) 0)')
   for(const r of p.rows)r.name='◉'
   p.rows.reverse()
   addRow(p,'Unused','abs','x')

@@ -15,6 +15,7 @@
     "test:browser": "node test/browser.mjs",
     "build": "node tools/build.mjs",
     "test:editor": "node test/editor-browser.mjs",
+    "test:journey": "node test/journey-browser.mjs",
     "test:scene": "node test/scene-browser.mjs",
     "test:endurance": "node test/endurance.mjs",
     "verify": "npm test && npm run author && node tools/build.mjs --check",

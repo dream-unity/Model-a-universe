@@ -24,8 +24,6 @@ These are all pairs of active laws with maximum absolute φ of at least 0.59 in 
 | u02 / u86 | (x,y,z,h) | 0.8085 | 35 | (−1,0,2,0) 11 | (−1,−1,2,0) 01 | (−2,−1,2,0) 00 |
 | u11 / u42 | (z,x,y,h) | 0.6973 | 28 | (−2,0,0,0) 00 | (−2,0,−1,0) 10 | (−2,0,−1,−1) 11 |
 | u104 / u106 | (y,x,z,h) | 0.6737 | 60 | (−1,0,1,−1) 11 | (−1,0,0,−1) 01 | (−1,0,0,0) 00 |
-| u01 / u13 | flip (x,y,z) | 0.6697 | 72 | (−2,−1,0) 11 | (−2,−1,1) 01 | (−1,−1,1) 00 |
-| u01 / u21 | flip (x,y,z) | 0.6697 | 72 | (−1,−2,0) 11 | (−1,−2,1) 01 | (−1,−1,1) 00 |
 | u86 / u88 | flip (−z,−y,x,h) | 0.6695 | 60 | (0,0,0,1) 11 | (0,0,0,0) 01 | (−1,0,0,0) 00 |
 | u88 / u102 | flip (−y,z,−x,h) | 0.6459 | 56 | (0,0,0,0) 00 | (0,0,0,−1) 10 | (0,0,1,−1) 11 |
 | u48 / u104 | (−y,x,z,−h) | 0.6386 | 64 | (0,1,0,0) 00 | (1,1,0,0) 10 | (1,1,0,1) 11 |
@@ -43,7 +41,7 @@ These are all pairs of active laws with maximum absolute φ of at least 0.59 in 
 
 **u104 / u106 · Resonance and rank.** Adding one to all four readings from (−2,−1,0,−1) to (−1,0,1,0) leaves every rank and pairing comparison unchanged. In u104 the rotating reach retains squared size 4 while the unturned reach falls from 16 to zero. In u106 only the ownership of the greater pair matters. Its ordering model cannot measure the collapse in strength. The table also exhibits a change in ownership with no new resonance.
 
-**u01 / u13 and u01 / u21 · Missing directions.** Both transferred laws can detect a missing direction. Filling the missing place still leaves them with different conditions. The lengths 2,1,1 fail the strict triangle test by equality. The lengths 1,2,1 leave the named request too large for its two donors. In each row the final move changes a nonzero length without restoring an absence. The triangle condition is permutation invariant. The named request depends on which axis carries it.
+**B11 / u13 and the historical comparison with B10 · Missing directions.** Both transferred laws can detect a missing direction. Filling the missing place still leaves them with different conditions. The lengths 2,1,1 fail the strict triangle test by equality. The lengths 1,2,1 leave the named request too large for its two donors. In each row the final move changes a nonzero length without restoring an absence. The triangle condition is permutation invariant. The named request depends on which axis carries it.
 
 **u86 / u88 · Survival and disjoint exchanges.** A positive survivor depends on the current carrier after each merger. An inversion conflict instead depends on how many pairs claim a position in the original sequence. Removing the pulse in an otherwise empty setting erases the carrier. It leaves the translated sequence entirely free of conflicting requests. One further change can produce a conflict without recovering a positive carrier.
 
@@ -79,10 +77,12 @@ The other current pairs with at most 45 errors had maximum absolute φ below 0.3
 
 ## Rejections that changed the catalogue
 
-B6 is the earlier positive-lender proposal. B7 is the earlier first-return proposal. P2 is the earlier direction-only ascent. H1 required successive reversals, H2 cancelled adjacent opposite signs and H3 repeated a signed turn. These are historical development comparisons. No retired draft enters the queue.
+B9 was the inner cube, B10 the two-donor test and B11 the original splitting body. B6 is the earlier positive-lender proposal. B7 is the earlier first-return proposal. P2 is the earlier direction-only ascent. H1 required successive reversals, H2 cancelled adjacent opposite signs and H3 repeated a signed turn. These are historical development comparisons. No retired draft enters the queue.
 
 | Pair | Input to second law | Max abs φ | Δ | First | Disagreement | Third |
 | --- | --- | ---: | ---: | --- | --- | --- |
+| B11 / u13 | flip (x,y,z) | 0.6697 | 72 | (−2,−1,0) 11 | (−2,−1,1) 01 | (−1,−1,1) 00 |
+| B11 / B10 | flip (x,y,z) | 0.6697 | 72 | (−1,−2,0) 11 | (−1,−2,1) 01 | (−1,−1,1) 00 |
 | u02 / B6 | (x,y,z) | 0.7574 | 45 | (0,0,0) 00 | (0,0,1) 10 | (0,1,1) 11 |
 | u11 / B7 | (x,−z,y) | 0.7467 | 24 | (−2,0,0) 00 | (−2,0,−1) 10 | (−2,1,−1) 11 |
 | u42 / B7 | (z,−x,y,h) | 0.6927 | 20 | (0,−1,1,0) 11 | (0,−1,1,−1) 01 | (0,−1,0,−1) 00 |
@@ -101,6 +101,13 @@ B6 is the earlier positive-lender proposal. B7 is the earlier first-return propo
 
 | Pair | Input to second law | Max abs φ | Δ | First | Disagreement | Third |
 | --- | --- | ---: | ---: | --- | --- | --- |
+| u01 / B11 | (x,y,z) | 0.5756 | 93 | (1,−1,0) 11 | (−1,−1,0) 01 | (−1,−1,−1) 00 |
+| u01 / u77 | (x,y,z,h) | 0.4166 | 120 | (−1,0,−1,0) 00 | (−1,0,1,0) 10 | (0,0,1,0) 11 |
+| u07 / u05 | flip (x,y,z) | 0.5263 | 114 | (−1,−1,0) 11 | (0,−1,0) 01 | (0,0,0) 00 |
+| u07 / B9 | (x,y,z) | 0.0303 | 165 | (−1,0,0) 11 | (0,0,0) 01 | (−2,0,0) 00 |
+| u21 / P2 | (−x,y,z) | 0.4264 | 96 | (−1,0,0) 00 | (−1,0,1) 10 | (−1,0,−1) 11 |
+| u21 / B10 | (x,y,z) | 0.1443 | 183 | (−1,−1,−2) 11 | (−1,−1,−1) 01 | (−1,−1,0) 00 |
+| u21 / u18 | (x,y,z) | 0.0918 | 135 | (0,0,1) 00 | (−1,0,1) 10 | (2,0,1) 11 |
 | u02 / u05 | (x,y,z) | 0.0303 | 180 | (−1,0,1) 00 | (0,0,1) 10 | (0,0,2) 11 |
 | u05 / u28 | flip (x,y,z) | 0.5092 | 120 | (0,0,0) 11 | (−1,0,0) 01 | (−1,−1,0) 00 |
 | u08 / u11 | (x,y,z) | 0.1716 | 147 | (0,−1,0) 00 | (−1,−1,0) 10 | (−1,1,0) 11 |
@@ -111,6 +118,12 @@ B6 is the earlier positive-lender proposal. B7 is the earlier first-return propo
 | u26 / u30 | (y,−x,−z) | 0.2000 | 144 | (0,−1,0) 00 | (−1,−1,0) 10 | (−1,0,0) 11 |
 | u26 / u48 | (−x,z,y,h) | 0.1247 | 158 | (0,0,0,0) 00 | (−1,0,0,0) 10 | (−1,0,0,1) 11 |
 
+**u01.** The former split on any zero was equivalent to an inverted single-shard test from the worked layer under independent axis classifications. In the new world a gap needs a forward neighbour in a directed cycle. Keep the empty depth. Reversing X alone stops the split while every absence stays fixed. Another contrast holds the missing Y at zero and reverses Z instead. This separates the law from its closest current comparison, u77, at the same preparation.
+
+**u07.** The earlier inner cube reduced to testing membership of a forbidden class on any axis, just as in B11. The new seam closes on the first stitch and a second undoes it. Moving a second end next to the middle at (0,−1,0) undoes the stitch even though the middle reading still has a different parity from the ends. Moving the middle alone to zero restores parity agreement without making a stitch. Both changes stay inside the old cube.
+
+**u21.** The former donor test became u18 after relabelling the unsigned input classes. The new sound experiment carries a seed one step with a current and tests for arrival at either of two reflected roots. At (−1,0,1), reversing the root preserves arrival yet changes the sign relation in P2. From (0,0,1) a current establishes arrival. Increasing its strength or changing its direction while the seed starts at the centre keeps arrival possible. Only the strongest current outranks both other readings in u18. The [two-way tests](quotient.md) retain the old equivalences as positive controls.
+
 **u05.** Halving a reach can cut through a mark or through the space between marks. The three cut types must agree. The two complete constructions compare even gaps or count unlike pairs. At (1,1,−1) a change of depth to −2 takes one cut to a mark. At (2,0,−2) all three reach marks despite unequal lengths. The first test preserves the two earlier sounds. The second defeats a demand for three equal lengths. Unlike u28, no nearest separation is required.
 
 **u08.** Every moving donor needs exactly one absorbing unit, even for a long movement. One can count donors or separately check whether any motion needs absorption and whether exactly one donor moves. At (−1,0,−1) and (−1,0,−2) a single unit suffices. At (−1,−1,−2) the second donor breaks the balance. Even (0,0,0) works because there are no unmatched units. This mechanism admits 43 successful exploration positions. Its inputs can be independently reflected without changing that balance.
@@ -119,6 +132,6 @@ B6 is the earlier positive-lender proposal. B7 is the earlier first-return propo
 
 ## Verification and limits
 
-For the 32 rows and the u40 comparison with H2, an independent direct enumeration repeated all 288 input translations in both directions. It checked 19,008 directed translations on 375 setups each, including the option to exchange the two events. These are 7,128,000 comparisons using repeated finite inputs. The active constructions were evaluated in the editor and compared with their simulators before transfer. Each minimum error count and maximum absolute correlation agreed with the pair screen.
+The [independent enumeration](../test/close.test.mjs) checks the 39 rows and the u40 comparison with H2. It repeats all 288 input translations in both directions. This gives 23,040 directed translations on 375 setups each, including the option to exchange the two events. These are 8,640,000 comparisons using repeated finite inputs. Each minimum error count and maximum absolute correlation must agree with the pair screen. The test also plays the three public controls printed in every row and checks for new pairs above the review threshold.
 
 The screen covers axis permutations, sign changes, pulse reorderings and event reversal. Structural review also caught mechanisms obscured by a change of units or a repeated operation. No finite list of translations proves originality. These are model comparisons. They do not measure whether a player experiences two worlds as familiar. Recheck the controls after changes to the release or reservation rules.

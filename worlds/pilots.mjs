@@ -1,11 +1,12 @@
 import {entry} from './design.mjs'
 export const pilots=[
   entry(1,1,'absence',
-    'A missing span owns the right to divide. Any silent direction releases three pieces at once, however far along the other two spans the visitor stands.',
-    'Only the empty distance in front can split the central body.',
-    'Transfer the gap to a different axis. Independently grow both surviving spans without filling the gap.',
-    (x,y,z)=>[x===0||y===0||z===0],
-    '(zero (* x (* y z)))','(or (zero x) (or (zero y) (zero z)))'),
+    'A gap passes its power to the next span in a ring. An empty X can release Y, an empty Y can release Z, and an empty Z can release X. One released span pointing forward divides the body.',
+    'An empty depth alone is enough to split the body.',
+    'Hold depth empty and reverse just the first span, then the second. Carry the same gap round the ring and find which direction must turn forward to recover the split.',
+    (x,y,z)=>{const spans=[x,y,z];return [spans.some((s,i)=>s===0&&spans[(i+1)%3]>0)]},
+    '(or (and (zero x) (> y 0)) (or (and (zero y) (> z 0)) (and (zero z) (> x 0))))',
+    '(> (max (if (zero x) y) (max (if (zero y) z) (if (zero z) x))) 0)'),
   entry(1,2,'balance',
     'Directions lend or borrow the next instant. A positive pooled future gives every petal permission to unfold, including a petal that donated its whole future.',
     'The largest advance always decides whether a new moment exists.',

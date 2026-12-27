@@ -38,39 +38,41 @@ In each example, `before` gives input signs in target order. A cut marks the las
 
 ## Results
 
-The local review snapshot contains 110 active worlds and 19 historical entries, including six finite projections of worked examples. There are 8,256 unordered pairs and 16,512 directed questions. The compact comparison covers 1,268,121,600 parameter settings across those questions. Of the active targets, only u01, u07, u32, u60, u62, u68 and u77 admit even one qualifying partition. Five exact transfers into active targets survived the complete truth-table comparison. Another 43 went into historical targets. No match was found in both directions.
+The local review snapshot contains 110 active worlds and 22 historical entries, including six finite projections of worked examples. There are 8,646 unordered pairs and 17,292 directed questions. The compact comparison covers 1,328,025,600 parameter settings. All 48 exact transfers found under these shared monotone classifications lead to historical targets. No direction into a current world succeeds under this particular test. No match was found in both directions.
 
 The table lists every matched target and every source whose solution transfers to it. “Both” means the transfer works with either class count. It says nothing about reversing the transfer. The full pair report includes one explicit mapping per successful class count, its multiplicity and the result of looking for a transfer in the other direction. Re-run the command when the register changes.
 
 | Target | Sources using two classes only | Sources using three classes only | Sources using both |
 | --- | --- | --- | --- |
-| u01 | — | u12, u13, u21 | — |
-| u07 | — | u12, u19 | — |
+| retired-B11 | — | u12, u13, retired-B10 | — |
+| retired-B9 | — | u12, u19 | — |
 | example-1 | u02, u03, u04, u09, u11, u14, u16, u17, u22, u23, u25, u42, u103, example-2, retired-B7, retired-H1, retired-P1 | — | u18, u20, u27, u32 |
 | example-4 | u27, u30 | — | u08, u31, u32, example-1, retired-B8 |
 | retired-B8 | u03, u23, u27, u50, u58, u76 | — | u13, retired-B1 |
 | retired-B6 | u74, retired-P1 | — | u02, u16, u23 |
 | retired-B1 | — | u50, u76 | — |
 
-### Public controls for every active transfer
+### Reproducing the earlier collisions
 
-Each row gives two original public placements in both worlds, then the placement or placements at which the imported source was evaluated. H is zero. All the listed source evaluations, including the recoded ones, are available outside assessment. Two digits give the two observations in row order. The last column applies the output inversion if required and always agrees with the target. A single triple in the recoded column means the two inputs merge into one. In the last row they remain distinct but lose the outcome difference.
+The following rows preserve witnesses from the original editions of B11, B9 and B10. Current historical projections have no assessment reservations. Each row lists two placements, then the source inputs after recoding. H is zero. Two digits give the observations in row order. The final column applies output inversion when required. A single triple in the recoded column means the two inputs merge into one. In the last row they remain distinct but lose the outcome difference.
 
 | Target ← source | Public placements before | Source before | Target before | Source placements after | Source after | Imported |
 | --- | --- | --- | --- | --- | --- | --- |
-| u01 ← u12 | (−2,0,−1), (−1,0,−1) | 10 | 11 | (−1,0,−1) | 00 | 11 |
-| u01 ← u13 | (−2,−1,1), (−1,−1,1) | 01 | 00 | (−1,−1,1) | 11 | 00 |
-| u01 ← u21 | (−1,−2,1), (−1,−1,1) | 01 | 00 | (−1,−1,1) | 11 | 00 |
-| u07 ← u12 | (−2,−1,0), (−2,0,0) | 10 | 00 | (−2,−1,−1) | 00 | 00 |
-| u07 ← u19 | (−2,0,0), (−2,0,2) | 01 | 00 | (−2,0,0), (−2,0,1) | 00 | 00 |
+| retired-B11 ← u12 | (−2,0,−1), (−1,0,−1) | 10 | 11 | (−1,0,−1) | 00 | 11 |
+| retired-B11 ← u13 | (−2,−1,1), (−1,−1,1) | 01 | 00 | (−1,−1,1) | 11 | 00 |
+| retired-B11 ← retired-B10 | (−1,−2,1), (−1,−1,1) | 01 | 00 | (−1,−1,1) | 11 | 00 |
+| retired-B9 ← u12 | (−2,−1,0), (−2,0,0) | 10 | 00 | (−2,−1,−1) | 00 | 00 |
+| retired-B9 ← u19 | (−2,0,0), (−2,0,2) | 01 | 00 | (−2,0,0), (−2,0,1) | 00 | 00 |
 
-**The u01 transfers.** Map each reading to its sign in {−1,0,1} and invert the event. On that restricted input set, length three in u12, strict triangle inequalities in u13 and the nonzero middle reach fitting both donors in u21 all require three nonzero readings. The decisive experiment in u01 is to add or remove a missing direction. Solving the other three laws also requires recovering the lost amount, whether by trading distance, testing a strict tie or isolating the smaller donor.
+**The retired-B11 transfers.** Map each reading to its sign in {−1,0,1} and invert the event. On that restricted input set, length three in u12, strict triangle inequalities in u13 and the nonzero middle reach fitting both donors in retired-B10 all require three nonzero readings. The decisive experiment in retired-B11 is to add or remove a missing direction. Solving the other three laws also requires recovering the lost amount, whether by trading distance, testing a strict tie or isolating the smaller donor.
 
-**The u07 transfers.** Split the five readings into {−2}, {−1,0,1} and {2}. Give those bins levels −2, −1, 2 for u12. The route costs exactly three only when all readings are interior. For u19 give them levels −2, 0, 1. Only an all-zero recoded triple can have equal and opposite extrema. The native u07 experiment determines whether a single face is occupied. The other two experiments require retaining the actual lengths or the balance of the two ends.
+**The retired-B9 transfers.** Split the five readings into {−2}, {−1,0,1} and {2}. Give those bins levels −2, −1, 2 for u12. The route costs exactly three only when all readings are interior. For u19 give them levels −2, 0, 1. Only an all-zero recoded triple can have equal and opposite extrema. The former inner-cube experiment determined whether a single face is occupied. The other two experiments require retaining the actual lengths or the balance of the two ends.
 
-**Why reversal fails.** A slice fixes one tick of one axis and records every outcome as the other inputs vary. Both u01 and u07 have two distinguishable slices per axis. Each of u12, u13 and u21 needs three per axis. The extrema in u19 need all five. Applying separate functions to individual coordinates can only merge existing slices. Permuting axes or reversing the output cannot increase the slice counts. The richer native distinctions are therefore essential even if the proposed reverse mapping could be non-monotone.
+**Why reversal fails for these five mappings.** A slice fixes one tick of one axis and records every outcome as the other inputs vary. Both retired-B11 and retired-B9 have two distinguishable slices per axis. Each of u12, u13 and retired-B10 needs three per axis. The extrema in u19 need all five. Applying separate functions to individual coordinates can only merge existing slices. Permuting axes or reversing the output cannot increase the slice counts. The richer native distinctions are therefore essential even if the proposed reverse mapping could be non-monotone.
 
 **What was rejected.** In retired-B8 a negative reading became zero and every other reading became one. The old rule retired-B1 then counted one absent reading. The decisive intervention remained counting exactly one marked axis. The retired-B6 majority likewise reduces to the signed sum after a binary division of the inputs. These examples motivate reviewing the invention itself even when a mathematical transfer goes only one way.
+
+A separate [two-way comparison](quotient.md) drops the shared monotone constraint and allows each axis its own classification. The former versions of u01, u07 and u21 were retired as B11, B9 and B10 after that test and comparison with the worked layer. See the [controlled comparisons](close-matches.md).
 
 ### Supplementary check outside the monotone search
 
@@ -84,7 +86,7 @@ The half-step rule u05 reduces to the equal-spacing rule u15 after assigning +1 
 
 From the first row, reflecting a single endpoint preserves every parity and breaks the signed progression. Instead move both endpoints inward one step and the progression survives while the half-step classes disagree. In u05 independent even changes to the readings are harmless. In u15 the changes must preserve the middle as the exact signed midpoint. Its five slices per axis cannot be recovered from the two in u05. The shared binary special case leaves distinct decisive comparisons in native play.
 
-A transfer is a prompt to review the law and the investigation. This report neither approves candidates nor declares them duplicates. Even transfers in both directions could use two unrelated information-losing maps. Admission still requires reviewing what the player must invent.
+A transfer is a prompt to review the law and the investigation. This report neither approves candidates nor declares them duplicates. When transfer works both ways, all distinctions affecting the primary event survive, even if equivalent individual settings merge. Admission still requires reviewing what the player must invent.
 
 ## Limits
 

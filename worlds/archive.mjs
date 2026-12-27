@@ -1,6 +1,12 @@
 // Rejected drafts and superseded local review editions. Never draw as fresh.
 // Keep their behavioural tests for later candidate screening.
 export const archive=[
+  {id:'retired-B11',history:false,premise:'Any absent span split the body. Independent tick reclassification made the single-shard projection of the reserved empty layer transferable in both directions.',
+    rule:(x,y,z)=>[x===0||y===0||z===0]},
+  {id:'retired-B10',rejectedCopyOf:'u18',history:false,premise:'A nonzero request fits the smaller donor. After taking absolute values, reversing the order of both donors and exchanging the nonzero request sizes, the same decisive comparison solved u18.',
+    rule:(x,y,z)=>[y!==0&&Math.abs(y)<=Math.min(Math.abs(x),Math.abs(z))]},
+  {id:'retired-B9',history:false,premise:'The inner cube made an intact vessel. Both it and the original u01 (B11) reduce to detecting a single forbidden class on any axis. Outside faces and missing spans differ, but the same invention solved both.',
+    rule:(x,y,z)=>[[x,y,z].every(n=>Math.abs(n)<2)]},
   {id:'retired-B8',history:false,premise:'Exactly one reversed instruction. A binary sign cut translates this to counting one absent direction, retired-B1.',
     rule:(x,y,z)=>[[x,y,z].filter(n=>n<0).length===1]},
   {id:'retired-B7',premise:'A trail must return to its first boundary only on its final stride. Rejected because a transformed open interval covers all twelve positive cases and the rising-gap rule nearly predicts the same outcomes.',history:false,

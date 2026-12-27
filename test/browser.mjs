@@ -1,3 +1,4 @@
+import {enterOpening} from './opening.mjs'
 // Exercises only ordinary controls, starting from a blank profile. No writes to
 // storage or game objects from the harness. Run MAU_BROWSER=... npm run test:browser
 import assert from 'node:assert/strict'
@@ -63,10 +64,7 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     await hit('glyph:1');await hit('question:0')
     await capture('opening')
     await hit('tab:1')
-    await setStep(1,'*','x','y')
-    await setStep(2,'*','@1','z')
-    await setStep(3,'zero','@2')
-    await select('[data-output=out]','@3')
+    await enterOpening(setStep,select)
     await hit('shuffle');await hit('restorePuzzle')
     const first='[data-row="@1"]'
     if(!await page.locator(first+'[open]').count())await page.locator(first+' summary').click()
@@ -125,6 +123,8 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     await hit('evidence');await at('listenBack:0')
     await hit('listenBack:0');await hit('exitPair')
     await hit('insight');await hit('addMove');await hit('proof')
+    assert.match(await page.locator('#proofResult').innerText(),/One counterexample/)
+    await hit('dropMove:0');await select('#transform','cycle');await hit('addMove');await hit('proof')
     assert.match(await page.locator('#proofResult').innerText(),/every one of the 125 legal setups/)
     await hit('imagine');await select('#mental','1');await hit('checkMind')
     await hit('redirect');await at('pin:0');await hit('coord:2:1');await hit('sample')
