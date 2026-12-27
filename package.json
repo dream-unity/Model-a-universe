@@ -17,7 +17,11 @@
     "test:editor": "node test/editor-browser.mjs",
     "test:scene": "node test/scene-browser.mjs",
     "test:endurance": "node test/endurance.mjs",
-    "verify": "npm test && npm run author && node tools/build.mjs --check"
+    "verify": "npm test && npm run author && node tools/build.mjs --check",
+    "test:access": "node test/access-browser.mjs",
+    "test:paths": "node test/paths-browser.mjs",
+    "test:performance": "node test/performance.mjs",
+    "test:smoke": "npm run test:browser && npm run test:paths && npm run test:access && npm run test:scene"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

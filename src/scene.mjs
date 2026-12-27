@@ -572,7 +572,11 @@ function listener(c,o,cam,collar) {
   }
   const az=o.yaw-PI/2
   pearl(c,cos(az)*247,sin(az)*247,6.8*ui,true)
-  orbit(c,r,clamp(abs(sin(o.pitch)),.01,1),0,'#aee9dd99',1.21*ui)
+  // The near half of the compass equator is heavier. A downward and an
+  // upward view of equal elevation retain distinct, colour-free bearings.
+  const tilt=clamp(abs(sin(o.pitch)),.01,1),near=sin(o.pitch)<0?PI:0
+  orbit(c,r,tilt,0,'#aee9dd69',ui)
+  orbit(c,r,tilt,0,'#caefe5bb',1.74*ui,near,near+PI)
   halo(c,0,0,161,moon,[[0,.28],[.6,.07],[1,0]])
   for (const sign of [-1,1]){
     for(const k of [0,1,2])orbit(c,55+k*25,1,sign===1?0:PI,'#c2ecda',2.7*ui,-.66,.66)

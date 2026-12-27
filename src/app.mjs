@@ -1,15 +1,18 @@
 import {$,$$,btn,esc,icon,showSheet,notify,landing,topbar,pressed,options} from './ui.mjs'
+import {separation,noteComparison,explanation} from './separation.mjs'
+import {openEvidence} from './evidence-view.mjs'
+import {openMap} from './map-view.mjs'
 import {openWitness} from './witness-view.mjs'
 import {createJournal} from './recovery.mjs'
 import {openStore} from './storage.mjs'
 import {activeLevel} from './progress.mjs'
-import {catalog} from './catalog.mjs'
+import {library as catalog} from './editions.mjs'
 import {createScene,outcomes} from './scene.mjs'
 import {createStage,raw,resultText,position,effects} from './stage.mjs'
 import {createAudio,schedule} from './signal.mjs'
 import {compile,blank,addRow,combine,describe,signs} from './model.mjs'
 import {fresh,pin,observe,seal,reveal,decide,pending,observations,view} from './inquiry.mjs'
-import {lane,same,simulate,domain,isReserved,shifted,outcomeEqual} from './physics.mjs'
+import {lane,firstSteps,nextSteps,twoMoves,questions,same,simulate,domain,isReserved,shifted,outcomeEqual} from './physics.mjs'
 import {grader,gradeWorld,requirements} from './assess.mjs'
 import {tabs,workspace,resultPanel,questionFor,markFor} from './workbench.mjs'
 import {settings,comparison,signals,guide,manual,menu,confirmAction,fieldbook,compareNotes} from './dialogs.mjs'
@@ -188,7 +191,9 @@ async function submit(){
     try{
       if(await push({type:'submit',draft,answers:draft})){
         if(state.trial?.verdict)redraw()
-        else notify(state.trial?.feedback?.message||'No verdict recorded.')
+        else if(state.trial?.feedback?.reason==='ambiguity'){
+          showSheet('Unresolved evidence',`<p>${esc(state.trial.feedback.message)}</p>${btn('close','Keep investigating','primary full')}${btn('confirm:ambiguous','Flag for unscored review','secondary full')}`)
+        }else notify(state.trial?.feedback?.message||'No verdict recorded.')
       }
     }finally{busy=false}
   }else{
@@ -262,6 +267,39 @@ async function handle(parts,target){
       break
     }
     case 'begin':await changeSession({type:'start',fixed:mode});break
+    case 'distinguish':{
+      stage.pause()
+      const info=separation(world,draft)
+      if(noteComparison(draft,info))save()
+      showSheet('Can these readings be separated?',`<p>${esc(explanation(info))}</p>
+        <p class="hint">This compares your own predictions only. It reveals no new event.</p>
+        ${btn('close','Return to readings','primary full')}
+        ${info.kind==='unresolved'&&!practice?btn('confirm:ambiguous','Flag for unscored review','secondary full'):''}`)
+      break
+    }
+    case 'map':{
+      stage.pause()
+      if(stage.hasPair())stage.action(['exitPair'])
+      openMap(world,draft,program(),{
+        onDraw:p=>{
+          close()
+          s().open=new Set([p.out])
+          mutate(()=>replaceProgram(p))
+          focusStep(p.out)
+        },
+        onMove:v=>{close();move(v);$('#space').focus()}
+      })
+      break
+    }
+    case 'evidence':stage.pause();openEvidence(world,draft,stage.masking());break
+    case 'listenBack':{
+      close()
+      const e=draft.events[+a]
+      stage.compare(e.v,e.outcome,compile(draft.model,world).run(e.v))
+      $('#space').focus()
+      break
+    }
+    case 'evidenceTracer':if(sheet.open)close()
     case 'witness':stage.pause();openWitness(world,draft,{audio,mask:stage.masking(),save:()=>{save();panel()}});break
     case 'guide':stage.pause();guide(world);break
     case 'manual':stage.pause();currentPracticeHelp();break
@@ -286,7 +324,14 @@ async function handle(parts,target){
       break
     }
     case 'confirm':confirmAction(a);break
-    case 'yes':if(a==='submit')await submit();else await changeSession({type:a});break
+    case 'yes':{
+      if(a==='submit')await submit()
+      else if(a==='ambiguous'){
+        draft.ambiguity={at:Date.now(),kind:trial.feedback?.reason||'unresolved'}
+        if(await save())await changeSession({type:'skip'})
+      }else await changeSession({type:a})
+      break
+    }
     case 'continue':if(review()){reviewIndex=-1;redraw()}else await changeSession({type:'next'});break
     case 'tab':goTab(+a);break
     case 'reset':stage.reset();move(world.opening);stage.start(true);break
@@ -367,13 +412,21 @@ async function handle(parts,target){
       decide(draft,a);draft.model=p;goTab(2);break
     }
     case 'prediction':draft.predictions[+a][b]=+c;save();panel();break
-    case 'plan':{
-      draft.plan=lane(world.goal)[+a]
+    case 'waypoint':{
+      draft.via=firstSteps(world.goal)[+a]
+      draft.plan=null
       draft.predictions[3]={result:null,guard:null}
+      draft.predictions[4]={result:null,guard:null}
+      save();panel();stage.compare(draft.via,null,null);break
+    }
+    case 'plan':{
+      const choices=twoMoves(world.goal)?nextSteps(world.goal,draft.via):lane(world.goal)
+      draft.plan=choices[+a]
+      draft.predictions[draft.predictions.length-1]={result:null,guard:null}
       save();panel();stage.compare(draft.plan,null,null);break
     }
     case 'inspect':{
-      const v=[...world.forecast,world.goal.from,draft.plan][+a]
+      const v=questions(world,draft)[+a]
       stage.compare(v,null,null)
       break
     }
@@ -432,6 +485,16 @@ document.addEventListener('click',e=>{
     }
   }).catch(err=>{notify(err.message);console.error(err)})
 })
+// A closed definition has no live selects. Mount its inputs on first open,
+// so a large graph does not rebuild thousands of unused options per edit.
+document.addEventListener('toggle',({target:t})=>{
+  if(!stage||!t.open||!t.dataset?.row||!t.isConnected||t.querySelector('.rowBody'))return
+  const focus=t.contains(document.activeElement)
+  editOpen()
+  panel()
+  const newlyOpened=$('[data-row="'+t.dataset.row+'"]')
+  if(focus)newlyOpened?.querySelector('summary')?.focus({preventScroll:true})
+},true)
 document.addEventListener('change',e=>update(e.target))
 document.addEventListener('input',({target:t})=>{
   if(t.type==='range'&&t.dataset.pref){prefs.volume=Number(t.value);audio.volume(prefs.volume)}
@@ -454,6 +517,19 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stage?.pause()})
 sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientX<sheet.getBoundingClientRect().left)close()})
 async function init(){
+  // Let the first title paint while the game stylesheet and scene arrive.
+  // The single-file build has both embedded and needs no external requests.
+  const presentation=document.getElementById('presentation')
+  if(presentation){
+    presentation.media='all'
+    if(!presentation.sheet&&document.readyState!=='complete'){
+      await new Promise(done=>{
+        presentation.addEventListener('load',done,{once:true})
+        window.addEventListener('load',done,{once:true})
+      })
+    }
+    if(!presentation.sheet)throw Error('The interface failed to load. Reload to resume.')
+  }
   store=await openStore({catalog,grade:grader(catalog)})
   state=await journal.recover(store,await store.load())
   fixedChoice=state.fixed||state.level

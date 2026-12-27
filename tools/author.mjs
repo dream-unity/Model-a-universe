@@ -1,9 +1,12 @@
 import {readFile,writeFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
+import {editions} from '../src/editions.mjs'
+import {versions} from '../lab/versions.mjs'
 import {portrait} from '../lab/portraits.mjs'
 import {books} from '../lab/books.mjs'
 import {prepare} from '../lab/setup.mjs'
+import {recodeSummary} from '../lab/recode.mjs'
 import {screen} from '../lab/similarity.mjs'
 import {review} from '../lab/review.mjs'
 import {record} from '../lab/record.mjs'
@@ -22,7 +25,8 @@ if(mode==='--candidate'){
   const test=evaluate(candidate)
   print(test)
   if(test.result==='rejected')process.exitCode=1
-}else if(mode==='--demo')print(demonstration())
+}else if(mode==='--recode')print(recodeSummary(books.map(prepare),register))
+else if(mode==='--demo')print(demonstration())
 else if(['--check','--write','--inspect','--pairs'].includes(mode)){
   const worlds=books.map(prepare)
   const {total,earlier,orientations,nearest,uncertain,pairs}=screen(worlds,register)
@@ -47,6 +51,8 @@ else if(['--check','--write','--inspect','--pairs'].includes(mode)){
     for(const [i,w] of worlds.entries())for(const v of domain(w)){
       assert.deepEqual(simulate(catalog[i],v),simulate(w,v),w.id)
     }
+    const previous=JSON.parse(await readFile(file('lab/versions.json'),'utf8'))
+    const manifest=versions(catalog,editions,previous)
     const first=worlds[0],trial=record(first)
     const recording={clock:'Monotonic ticks in a reproducible editor replay. No human data.',trial,result:gradeWorld(first,trial)}
     const rows=records.map(r=>{
@@ -65,7 +71,7 @@ else if(['--check','--write','--inspect','--pairs'].includes(mode)){
       ...rows,'','## Reserved and retired','',
       ...register.map(r=>'- **'+r.id+'** — '+r.premise),''
     ].join('\n')
-    const files=[['src/catalog.mjs',runtime],['docs/register.md',table],['docs/investigation.json',JSON.stringify(recording,null,2)+'\n']]
+    const files=[['src/catalog.mjs',runtime],['lab/versions.json',JSON.stringify(manifest,null,2)+'\n'],['docs/register.md',table],['docs/investigation.json',JSON.stringify(recording,null,2)+'\n']]
     for(const [path,data] of files){
       if(mode==='--write')await writeFile(file(path),data)
       else if(await readFile(file(path),'utf8')!==data)throw Error(path+' is stale. Run npm run author -- --write')
@@ -73,4 +79,4 @@ else if(['--check','--write','--inspect','--pairs'].includes(mode)){
     print({worlds:worlds.length,perLevel:counts,accessibleAndHidden:records.reduce((s,r)=>s+r.cases,0),editorSolutions:records.length*2,
       livePairs:total,historicalPairs:earlier,transformations:orientations,quarantined:uncertain.length,mode})
   }
-}else throw Error('Options: --write, --check, --inspect ID, --pairs, --candidate PATH or --demo')
+}else throw Error('Options: --write, --check, --inspect ID, --pairs, --candidate PATH, --recode or --demo')

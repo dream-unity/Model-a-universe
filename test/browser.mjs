@@ -5,7 +5,8 @@ import {chromium} from 'playwright-core'
 import {server} from '../tools/serve.mjs'
 import {catalog} from '../src/catalog.mjs'
 import {simulate,lane,isReserved} from '../src/physics.mjs'
-import {mkdir} from 'node:fs/promises'
+import {mkdir,writeFile} from 'node:fs/promises'
+import {gradeWorld} from '../src/assess.mjs'
 const service=server()
 await new Promise(r=>service.listen(0,'127.0.0.1',r))
 const file=!!process.env.MAU_FILE
@@ -38,6 +39,18 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     await select(pick('a'),a)
     if(b)await select(pick('b'),b)
   }
+  // Read a synthetic profile through the same public persistence adapter.
+  // This optional evidence capture never writes application state.
+  const captureLog=!!process.env.MAU_RECORD&&!phone&&!file
+  async function readBack(){
+    return page.evaluate(async()=>{
+      const [{openStore},{library},{grader}]=await Promise.all([
+        import('./src/storage.mjs'),import('./src/editions.mjs'),import('./src/assess.mjs')])
+      const store=await openStore({catalog:library,grade:grader(library)})
+      try{return (await store.load()).trial}finally{store.close()}
+    })
+  }
+  let frozen
   const w=catalog.find(w=>w.id==='u01')
   try{
     await page.goto(app);await at('begin');await page.evaluate(()=>document.fonts.ready)
@@ -55,6 +68,10 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     await setStep(3,'zero','@2')
     await select('[data-output=out]','@3')
     await hit('shuffle');await hit('restorePuzzle')
+    const first='[data-row="@1"]'
+    if(!await page.locator(first+'[open]').count())await page.locator(first+' summary').click()
+    await page.locator(first+' [data-key="a"]').waitFor()
+    assert.equal(await page.locator(first+' [data-key="a"]').inputValue(),'x')
     await hit('read:1')
     await setStep(1,'>','x','0')
     await hit('coord:2:1')
@@ -62,6 +79,11 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     assert.equal(await find('seal').isEnabled(),true,'Two legal readings were not accepted')
     await hit('seal')
     await at('reveal');await capture('sealed')
+    if(captureLog){
+      frozen=(await readBack()).draft.events.at(-1)
+      assert.equal(frozen.kind,'seal')
+      assert.ok(!('outcome' in frozen))
+    }
     await page.reload()
     await at('reveal');await hit('reveal');await at('keep:A')
     await capture('experiment')
@@ -73,10 +95,35 @@ for(const [device,width,height,phone] of [['desktop',1440,900,false],['touch',39
     const points=[...w.forecast,w.goal.from,lane(w.goal)[plan]]
     for(const [i,v] of points.entries())await hit('prediction:'+i+':result:'+simulate(w,v).result)
     if(!await find('submit').isEnabled())throw Error(await page.locator('#work').innerText())
-    await hit('submit');await hit('yes:submit')
+    await hit('submit')
+    if(process.env.MAU_INTERRUPT){
+      // The next instruction after confirmation initiates a navigation. Both
+      // the asynchronous primary transaction and the synchronous ticket may
+      // exist, but they must converge to a single verdict on the next load.
+      await at('yes:submit')
+      await Promise.all([page.waitForEvent('load'),page.evaluate(()=>{
+        document.querySelector('[data-do="yes:submit"]').click()
+        location.reload()
+      })])
+    }else await hit('yes:submit')
     await at('insight');await capture('result')
     assert.match(await page.locator('#work').innerText(),/125 legal setups/)
     assert.equal(await page.locator('.run .lit').count(),1)
+    if(captureLog){
+      const trial=await readBack()
+      const {answers,submittedAt}=trial.submission
+      const {result,resolvedAt,covered}=trial.verdict
+      const reveal=answers.events.find(e=>e.kind==='reveal')
+      assert.deepEqual(frozen,answers.events[reveal.index])
+      assert.ok(frozen.at<reveal.at&&reveal.at<submittedAt&&submittedAt<=resolvedAt)
+      assert.equal(gradeWorld(w,answers).result,result)
+      delete answers.lastEdit // browser-local writer token, irrelevant to the demonstration
+      const log={type:'Synthetic UI investigation',engine:browser.version(),clock:'Unix milliseconds from the test browser',
+        firstRead:'After sealing, before navigation and reveal',frozen,answers,submittedAt,result,resolvedAt,covered}
+      await writeFile(process.env.MAU_RECORD,JSON.stringify(log,null,2)+'\n')
+    }
+    await hit('evidence');await at('listenBack:0')
+    await hit('listenBack:0');await hit('exitPair')
     await hit('insight');await hit('addMove');await hit('proof')
     assert.match(await page.locator('#proofResult').innerText(),/every one of the 125 legal setups/)
     await hit('imagine');await select('#mental','1');await hit('checkMind')

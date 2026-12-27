@@ -31,7 +31,7 @@ The independent decoder receives only the instrument format, playback speed and 
 
 For each placement the test reconstructs the complete input and outcome from the available evidence at all three speeds. A sound-led case must be recoverable using onset times alone. A combined case supplies its position through the visible stream. For a setup with the result concealed, the schedule must equal the pre-event portion of the complete recording and contain no event, rim or post-tool cue. Repeating a setup on a copy must reproduce its raw projection and exact schedule.
 
-In the 110-world catalog the check covers 33,000 legal setups, including withheld placements. Of these, 16,875 are sight-led, 5,250 sound-led and 10,875 combined. There are 3,750 setups with audible rim evidence. All 4,125 Level 7 setups have their first post-tool contact at 0.910 on channel 6. Both one and three contacts must occur in exploration for every Level 7 world. The delayed count currently encodes the same settled bit as the primary outcome. This timing check alone cannot distinguish a change in a persistent physical state from two readouts of the same bit.
+In the 110-world catalog the check covers 33,000 legal setups, including withheld placements. Of these, 16,875 are sight-led, 5,250 sound-led and 10,875 combined. There are 3,750 setups with audible rim evidence. All 4,125 Level 7 setups have their first post-tool contact at 0.910 on channel 6. Both one and three contacts must occur in exploration for every Level 7 world. The delayed count encodes the same settled bit as the primary outcome. Establishing a physical change requires the separate [post-measurement tracer experiment](witness.md).
 
 ## Removing either stream
 
@@ -41,7 +41,7 @@ The two rival experiments use only accessible placements to distinguish the acco
 
 **Remove sight.** If a row has no visible spatial labels, its recordings may belong to a different ordering of the sites. The test selects an entire five-site line away from the opening and every reserved position. A rival shifts the registration of that row one site cyclically, applying the same permutation at every H. All other sites retain their labels. This bijection preserves the full collection of sound schedules, including multiplicities, preparation, event, rim, delayed marks, pan and texture. The test compares every schedule under that reassignment. It then finds two accessible sites with the same audible setup and different results. Restoring sight determines which site owns which response.
 
-The current 29 combined worlds yield 10,446 accessible recordings per rival. For example, in u72, (2,0,−1,0) produces one event click and (2,0,−1,−1) produces two. Their positions are identical. At (−2,−2,−1,1) and (−1,−2,−1,1) the audible preparation is identical, but the event changes from one click to two. A visible position is needed to assign those recordings to their sites.
+The current 29 combined worlds yield 10,406 accessible recordings per rival. For example, in u72, (2,0,−1,0) produces one event click and (2,0,−1,−1) produces two. Their positions are identical. At (−2,−2,−1,1) and (−1,−2,−1,1) the audible preparation is identical, but the event changes from one click to two. A visible position is needed to assign those recordings to their sites.
 
 ## Scope
 

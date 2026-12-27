@@ -20,6 +20,10 @@ const intervene=(v,old)=>'(or (> '+v+' '+width+') (and (>= '+v+' (neg '+width+')
 const route=a=>'(+ (gap h '+a+') (gap '+a+' z))'
 const direct=a=>'(<= (* (- '+a+' h) (- '+a+' z)) 0)'
 const hi=combine('max',voices), lo=combine('min',voices)
+// Distances on the five-site ring. A leg longer than two in the line
+// description takes the shorter route through the join between 2 and −2.
+const drift=(a,b)=>'(- (- '+b+' '+a+') (if (> (gap '+a+' '+b+') 2) (* (+ 2 3) (sign (- '+b+' '+a+')))))'
+const crosses=(a,b,c)=>any('(> (- '+a+' '+b+') 2)','(> (- '+b+' '+c+') 2)')
 
 export const perception=[
   entry(3,1,'balance',
@@ -48,12 +52,24 @@ export const perception=[
       all('(< '+total+' -2)','(>= (+ x (min y z)) -2)'))),
 
   entry(3,4,'direction',
-    'An ascent can be authorised by a direction without any assigned length. The first span must speak the direction from the third reading to the second. Two identical readings demand a still first span.',
-    'The first span must pay the full distance between the others.',
-    'Hold a long descending difference and try two positive lengths followed by one negative length. Collapse the difference and test stillness.',
-    (x,y,z)=>[S(x)===S(y-z)],
-    '(= (sign x) (sign (- y z)))',
-    '(or (> (* x (- y z)) 0) (and (zero x) (= y z)))'),
+    'The last mark is immediately before the first. Read x, y and depth as three addresses on this five-place ring. Travel by the shorter path to each next address. Only a surplus of forward over backward steps can lift the spire. Stepping from 2 to −2 counts as forward.',
+    'The spire rises whenever the final address exceeds the initial address.',
+    'Keep the two endpoints fixed. Move the middle address one step to send the last leg across the join. Reverse both legs together. Then choose an arrival at the initial address.',
+    (x,y,z)=>{
+      const travel=(a,b)=>{
+        let left=a,right=a
+        for(let step=1;step<=2;step++){
+          left=left===-2?2:left-1
+          right=right===2?-2:right+1
+          if(left===b)return -step
+          if(right===b)return step
+        }
+        return 0
+      }
+      return [travel(x,y)+travel(y,z)>0]
+    },
+    '(> (+ '+drift('x','y')+' '+drift('y','z')+') 0)',
+    '(> (+ '+crosses('x','y','z')+' (> z x)) '+crosses('z','y','x')+')'),
 
   entry(3,5,'substitution',
     'A second voice needs exactly one past. Two earlier voices may have spoken in succession, adding their signed counts, or the first voice may have stayed and added one signed copy of itself per unit of the second count. If both accounts give the last voice, the twin is lost.',
@@ -207,7 +223,7 @@ export const perceptionRivals=Object.freeze({
   u23:'(zero (+ (abs (* x y)) (+ (abs (* x z)) (abs (* y z)))))',
   u24:'(<= (gap (abs x) (abs y)) (abs z))',
   u25:'(> (abs '+total+') 2)',
-  u26:'(= x (- y z))',
+  u26:'(> z x)',
   u27:'(or (= z (+ x y)) (= z (* x (+ 1 y))))',
   u28:'(or (= (gap x z) 1) (= (gap y z) 1))',
   u29:all('(<= (* 2 (min x y)) z)','(>= (* 2 (max x y)) z)'),

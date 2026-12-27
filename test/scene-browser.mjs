@@ -74,7 +74,7 @@ try {
     }
     // Composite against the actual page colour before comparing luminance.
     const luma=(a,i)=>(.2126*a[i]+.7152*a[i+1]+.0722*a[i+2]-16)*a[i+3]/255+16
-    const minChanges={effect:Infinity,guard:Infinity,orbit:Infinity,section:Infinity}
+    const minChanges={effect:Infinity,guard:Infinity,orbit:Infinity,section:Infinity,elevation:Infinity}
     const minMask={...minChanges}
     function identical(a,b,label){
       if(a.length!==b.length||!a.every((value,index)=>value===b[index]))throw Error(label)
@@ -129,6 +129,7 @@ try {
         edge.push(x)
       }
       listenerOutlines.add(edge.join(','))
+      distinct(dark,snap({pitch:-oblique.pitch}),'elevation',kind)
       if(scene.pick(170,156)!==null)throw Error('Listener leaked a fixed coordinate')
     }
     // The material is translucent behind the selected plane. The two

@@ -9,10 +9,10 @@ Download [Model-a-Universe.html](Model-a-Universe.html) using GitHub’s **Downl
 With Node.js 20 or newer in a checkout, run `npm start` and open [the local game](http://127.0.0.1:4173/model-a-universe/). This needs no package installation. Keep the same browser, profile and address when resuming. Browser storage belongs to its origin. A downloaded file and a local server can have separate fieldbooks.
 
 1. Pick **Adaptive** or **Fixed**. Adaptive begins at level 1. Five consecutive correct or incorrect results move one level up or down, clearing the run even at a limit. Fixed lets you choose any level and keeps adaptive progress separate.
-2. Orbit the event. Use the sliders and marks at the edge of the viewport to change one placement. Each experiment starts from reset, including the indicated preparation where present.
-3. Pin two moments and name a difference. In **Compare**, add steps for two readings. Give each one an event output. Try moving a control before running the experiment. Seal the predictions where they disagree.
+2. Orbit the event. Use the direction controls at the edge of the viewport to change one placement. Each experiment starts from reset, including the indicated preparation where present.
+3. Pin two moments and name a difference. In **Compare**, draw regions or add steps for two readings. Give each one an event output. Try moving a control before running the experiment. Seal the predictions where they disagree.
 4. **Model** lets you reuse a reading, combine ideas or build from scratch. Inspect each step and replay past experiments. **Test** asks for two forecasts and a separate intervention. Nothing is scored until you confirm a complete submission.
-5. Inspect the first difference, try a revision, or explore an invariant after a pass. **Fieldbook** keeps recordings, notes and earned results in the current browser. A revisit is always practice.
+5. Inspect the first difference, try a revision, or explore an invariant after a pass. **Fieldbook** keeps recordings, notes and earned results in the current browser. A return through review is always practice.
 
 The settings include an equivalent visual trace for sound, reduced motion, contrast, volume and maximum quality. Camera actions are passive. Time and speed do not affect credit.
 
@@ -25,15 +25,19 @@ Use `npm ci` to install the pinned development tools. Only development, bundling
 | `npm run verify` | Node tests, supplied checks against the adapter, register checks and offline build parity |
 | `npm run check:brief` | Only the supplied checker, with the game adapter |
 | `npm run author -- --inspect u01` | Full development record for one law, including answers |
+| `npm run author -- --recode` | Audit simpler classifications of earlier and current rules |
 | `npm run author -- --demo` | Admit a new candidate in isolation, then reject three disguised copies |
 | `npm run author -- --write` | Validate and regenerate the runtime, comparison index and recorded investigation |
 | `npm run build` | Rebuild the local HTML file from the generated runtime |
 | `npm run test:browser` | Desktop and touch interaction, sealed reload, fieldbook, practice and resumption |
+| `npm run test:paths` | A drawn solution, keyboard input, high contrast, practice and a preserved wrong result |
+| `npm run test:access` | Six screen sizes, lost and muted audio, controls and layout |
+| `npm run test:performance` | Cold start, input, memory, frame timing and audio-clock measurements |
 | `npm run test:editor` | Two ordinary editor constructions for every candidate, in isolated queues |
 | `npm run test:scene` | Camera, projection, silhouettes and sensory separation |
 | `npm run test:endurance -- 90` | Ninety minutes of real browser persistence and duplicate-submission checks |
 
-Set `MAU_BROWSER` to the path of a Chromium executable for browser tests. Set `MAU_FILE=1` for the offline version of the desktop and touch test. Setting `MAU_CAPTURE` to a temporary folder saves screenshots. The game itself requires neither Playwright nor Chromium specifically.
+Set `MAU_BROWSER` to the path of a Chromium executable for browser tests. Set `MAU_FILE=1` for the offline version of the desktop and touch test. Setting `MAU_CAPTURE` to a temporary folder saves screenshots. Set `MAU_INTERRUPT=1` to reload at final confirmation. Set `MAU_MOTION=1` and a `MAU_REPORT` path for the long real-time editor test. The game itself requires neither Playwright nor Chromium specifically.
 
 ## Scope and evidence
 
@@ -45,8 +49,12 @@ Current worlds have a finite preparation and settling horizon. Each model is che
 
 **Development material contains solutions.** The local game server intentionally excludes these files.
 
+- [Authoring guide](docs/authoring.md) and [the exact assessment contract](docs/fairness.md)
+- [Browser investigation](docs/browser-investigation.json) captured across a reload before the outcome
 - [Originality register](docs/register.md) and [recorded investigation](docs/investigation.json)
 - [Storage and continuity](docs/continuity.md), [sensory tests](docs/sensory.md) and [six reserved simulations](docs/fixtures.md)
+- [Close comparisons](docs/close-matches.md), [classification tests](docs/recode.md) and [scene measurements](docs/scene.md)
+- [Tracer experiments](docs/witness.md) and [upper-level investigations](docs/high.md)
 - [Perception investigations](docs/perception.md) and [interaction investigations](docs/interactions.md)
 
 The Cormorant Garamond font subsets are distributed under the [SIL Open Font License](art/OFL.txt).

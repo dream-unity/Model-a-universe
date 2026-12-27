@@ -11,7 +11,7 @@ import {build} from '../lab/notation.mjs'
 import {randomFor} from '../lab/select.mjs'
 import {catalog} from '../src/catalog.mjs'
 import {gradeWorld,grader} from '../src/assess.mjs'
-import {domain,simulate,isReserved,achieves,lane,same} from '../src/physics.mjs'
+import {domain,simulate,isReserved,achieves,routeOptions,questions,same} from '../src/physics.mjs'
 import {lastLock,observe,contrast,seal,replayEvidence} from '../src/inquiry.mjs'
 import {compile,addRow} from '../src/model.mjs'
 import {advance,resolveSubmission,newProfile,queueReport} from '../src/progress.mjs'
@@ -38,12 +38,12 @@ test('the exact material shipped matches every independently constructed world',
       points++
     }
     pairs+=w.withheld.length
-    for(const v of lane(w.goal)){
-      if(same(v,w.goal.from))continue
+    for(const {via,to:v} of routeOptions(w.goal)){
       d.plan=v
-      d.predictions[3]=simulate(live,v)
+      d.via=via
+      d.predictions=questions(w,d).map(p=>simulate(live,p))
       const outcome=gradeWorld(live,d)
-      const valid=achieves(live,w.goal,v)
+      const valid=achieves(live,w.goal,v,undefined,via)
       assert.equal(outcome.result,valid?1:-1,w.id)
       if(!valid){
         assert.equal(outcome.mismatch.via,'intervention')
@@ -70,8 +70,10 @@ test('correct manual forecasts do not excuse a false theory or a breach of the p
     assert.deepEqual(wrong.mismatch.v,mistake.v)
     if(w.shield){
       const attempt=get(w)
-      attempt.plan=lane(w.goal).find(v=>simulate(w,v).result===w.goal.target&&!simulate(w,v).guard)
-      attempt.predictions[3]=simulate(w,attempt.plan)
+      const route=routeOptions(w.goal).find(({to:v})=>simulate(w,v).result===w.goal.target&&!simulate(w,v).guard)
+      attempt.plan=route.to
+      attempt.via=route.via
+      attempt.predictions=questions(w,attempt).map(v=>simulate(w,v))
       assert.equal(gradeWorld(w,attempt).mismatch.via,'intervention')
       traps++
     }

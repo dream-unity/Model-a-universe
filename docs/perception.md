@@ -13,7 +13,7 @@ Each spatial control reverses the event while preserving the first challenger’
 | u23 | (−1,2,2) → 1 | y = 0 → 0 | The first two spans must sum to zero. (−1,0,0) → 1 |
 | u24 | (−2,1,−1) → 0 | x = 1 → 1 | The side lengths always match. (0,1,−1) → 1 |
 | u25 | (−1,−2,−2) → 0 | x = 1 → 1 | The requests together pass the lower wall. (1,−2,−1) → 0 |
-| u26 | (−2,0,1) → 1 | x = 0 → 0 | The last turn must descend. (0,0,−1) → 0 |
+| u26 | (0,−1,2) → 0 | y = 0 → 1 | The last short leg must go forward. (−1,1,0) → 1 |
 | u27 | (0,0,0) → 0 | y = 1 → 1 | Only successive notes count. (−1,0,−1) → 0 |
 | u28 | (−2,−1,−2) → 0 | x = 2 → 1 | The second lip alone sets the width. (0,−1,1) → 1 |
 | u29 | (−1,2,0) → 0 | y = 0 → 1 | Double the first offer. (−1,0,−1) → 1 |
@@ -30,7 +30,7 @@ Each spatial control reverses the event while preserving the first challenger’
 
 **u25 · Joint escape.** The sum beyond the wall is insufficient. At the first test each separate request is already impossible. Moving x restores both private permissions while the sum still crosses. For an upper escape check the larger private destination, for a lower escape the smaller. With just one nonzero request the joint escape is impossible.
 
-**u26 · A direction alone.** The challenger assigns the entire signed difference to x. The first test works at twice the demanded length. Agreement of directions is equivalent to a positive product or a joint zero. Equal final marks cannot command a nonzero step.
+**u26 · A passage through the join.** The first challenger compares only the endpoints on a straight line. The short legs of the first test are −1 and −2, since going backwards from −1 through −2 reaches 2. Moving the middle mark to zero gives 0 and +2 instead. One construction subtracts five signed steps from any raw leg longer than two. The second counts crossings of the join in each direction. With two legs, at most one crossing can occur in each direction. A net crossing decides the ascent, since the ordinary endpoint difference has size at most four. For zero net crossings compare those endpoints. A return to the initial address always cancels. An earlier draft based on a single direction is retained for comparison only.
 
 **u27 · Competing histories.** The challenger accepts either explanation, even if both work. With x = 0, a second contribution adds a new count while a second copy adds none. The two predictions differ by y times (x − 1). Require it to be nonzero, then test whether either prediction has zero error. At x = 1 no actual twin can form.
 

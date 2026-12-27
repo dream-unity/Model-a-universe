@@ -4,7 +4,7 @@ This file contains spoilers for authors and reviewers. It stays outside the play
 
 ## Level 7 · Evidence after measurement
 
-A camera movement changes no input. The intervention is the signed preparation. For each spatial triple below, compare a passive copy with each of the two measurements. Read the independent trace after the measurement is over. A reading-only distortion would predict the same subsequent trace on all three copies.
+A camera movement changes no input. The intervention is the signed preparation. For each spatial triple below, compare a passive copy with each of the two measurements. After removing the tool, [send a tracer](witness.md) on the same path through each recorded site. A reading-only distortion would predict the same destination on all three copies.
 
 Each three-digit string gives the final event at preparations −1, 0 and +1, in that order. A 1 means the event occurred. All listed preparations were available during exploration when checked. None requires opening the protected test.
 

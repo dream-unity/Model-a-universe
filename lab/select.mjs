@@ -1,5 +1,6 @@
 // Find independent training and challenge witnesses before admitting a law.
 // Nothing here runs in the player or picks tests in response to a submission.
+import {protectRoute} from './routes.mjs'
 import {simulate, witnesses, domain, key, same, lane, achieves, distance, space} from '../src/physics.mjs'
 export function randomFor(n){
   return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
@@ -71,5 +72,6 @@ export function design(w){
   required(forecast,'forecast')
   reserve(...forecast)
   const training=isolated.map(pairs=>required(pairs.find(pair=>pair.every(free)),'no learning example'))
-  return {opening,goal,forecast,hidden,training,withheld}
+  const base={opening,goal,forecast,hidden,training,withheld}
+  return w.level===10&&w.version>=2?protectRoute(w,base,points):base
 }

@@ -41,8 +41,11 @@ function freeze(record) {
 }
 
 function key(s) {
-  return [s.profile, s.revision, s.session, s.trial?.id, s.trial?.version, s.trial?.worldId]
+  return [s.profile, s.generation, s.revision, s.session, s.trial?.id, s.trial?.version, s.trial?.worldId]
 }
+
+const generation = () => globalThis.crypto?.randomUUID?.() ??
+  Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
 
 function writeTransaction(db) {
   try {
@@ -94,7 +97,7 @@ export async function openStore({
       let state, failed, stale, changed, archiveRevision
       tx.onabort = () => reject(failed || tx.error || error('STORAGE', 'The fieldbook could not be saved.'))
       tx.oncomplete = () => {
-        cached = { revision: archiveRevision, history: freeze(state.history) }
+        cached = { generation: state.generation, revision: archiveRevision, history: freeze(state.history) }
         freeze(state.trial?.submission)
         freeze(state.trial?.verdict)
         if (changed && !closed) {
@@ -118,6 +121,10 @@ export async function openStore({
           const settled = resolveSubmission(previous, options)
           stale = token && key(settled).some((part, i) => part !== token[i])
           state = !action || stale ? settled : advance(settled, action, options)
+          // Distinguish recreated databases even if session numbers and
+          // timestamps repeat. Existing records adopt an identity in place
+          // under the same lock, without advancing their progress revision.
+          if (state.revision > 0 && !state.generation) state = {...state, generation: generation()}
           changed = previous !== state
           if (!changed) return
           if (state.history !== history) {
@@ -139,7 +146,7 @@ export async function openStore({
       const read = profiles.get(profile)
       read.onsuccess = () => {
         const row = read.result ?? { ...structuredClone(blank), archiveRevision: 0, archiveSize: 0 }
-        if (row.archiveRevision === cached.revision) return commit(row, cached.history)
+        if (row.generation === cached.generation && row.archiveRevision === cached.revision) return commit(row, cached.history)
         const records = archive.index('profile').getAll(profile)
         records.onsuccess = () => commit(row, records.result.sort((a, b) => a.order - b.order))
       }

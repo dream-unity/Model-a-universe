@@ -41,7 +41,7 @@ export function openWitness(w, d, {audio, mask = false, save} = {}) {
     e.outcome && !isReserved(w, e.v) ? [{i, v: e.v}] : [])
   if (!events.length) return
   const current = events.find(e => same(e.v, d.v)) ?? events.at(-1)
-  let masked = mask && w.sense !== 'sight' && audio?.ready()
+  let masked = Boolean(mask && w.sense !== 'sight' && audio?.ready())
   showSheet('After the tool leaves', `
     <p>Send a tracer across a recorded site. Try the same path on an untouched copy and a measured one. Can you change where the tracer lands?</p>
     <label class="stack">Recording<select id="tracer-event"></select></label>
@@ -66,9 +66,9 @@ export function openWitness(w, d, {audio, mask = false, save} = {}) {
 
   function choices(selected) {
     event.innerHTML = options(events.map(({i, v}) => {
-      const label = 'Recording ' + (i + 1)
-      return [i, masked ? label : label + ' · X ' + v[0] + ' Y ' + v[1] + ' Z ' + v[2] +
-        ' · ' + (v[3] === 0 ? 'Untouched' : 'H ' + v[3])]
+      if (masked && w.sense === 'sound') return [i, 'Recording ' + (i + 1)]
+      const place = '#' + (i + 1) + ' · X ' + v[0] + ' Y ' + v[1] + ' Z ' + v[2]
+      return [i, masked ? place : place + ' · ' + (v[3] === 0 ? 'Untouched' : 'H ' + v[3])]
     }), selected)
     find('sound').hidden = !masked
   }
@@ -127,7 +127,10 @@ export function openWitness(w, d, {audio, mask = false, save} = {}) {
   }
   find('launch').onclick = send
   find('listen').onclick = () => play(schedule(w, d.events[+event.value].v, null))
-  find('raw').onclick = showTrace
+  find('raw').onclick = () => {
+    showTrace()
+    find('launch').focus({preventScroll: true})
+  }
   log.onclick = e => {
     const button = e.target.closest('[data-shot]')
     if (!button) return

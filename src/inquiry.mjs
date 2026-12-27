@@ -1,24 +1,25 @@
+import {related} from './comparisons.mjs'
 import {compile,blank} from './model.mjs'
-import {domain,simulate,legal,same,distance,isReserved,key,shifted} from './physics.mjs'
+import {twoMoves,domain,simulate,legal,same,distance,isReserved,key,shifted} from './physics.mjs'
 
 export const demands=[
   '',
   'Find a placement where the first effect disappears.',
-  'Keep the effect while changing two or more readings. Then break it with a single change.',
-  'Isolate one cause. Change a single reading between two different outcomes.',
-  'Hold position still and change the pulse. Then hold the pulse still and change position. Find a difference both ways.',
-  'Find different patterns with the same effect and one place that behaves differently after another preparation.',
-  'Make two different arrangements act as one. Find a change in the past that breaks the match at one place.',
+  'Keep one effect while changing at least two directions. Then break the match by changing just one direction at either position.',
+  'Start from a recording both readings explain. Change just one direction, seal different predictions and find a changed event.',
+  'Start from one recording. Change only H to alter the outcome. Return to that recording and alter the outcome by changing one spatial direction alone.',
+  'Find a change of H that switches the result. Reproduce that same switch with the same two H settings at a second site differing in at least two directions.',
+  'Change only H until the effect changes. Keeping that new H, find another position where the original effect returns.',
   'Compare a site with and without measurement. Send a tracer along the same path on both recordings and find a change in its destination.',
-  'Find the same effect with the rim open and sealed. Also find both effects with the rim sealed.',
+  'Use one control in two settings. In one pair change only the rim. In the other change only the event while the rim stays sealed.',
   'Start from a recording both readings explain. Move one axis between 1 and 2 or −1 and −2. Seal different predictions and find a changed event. Check a separate position with every axis inside the edges.',
-  'Separate a change in the distant form from one in its rim. Record the same effect with opposite rim states and both effects with a seal.'
+  'Use one control both to switch the rim alone and, in another pair, to change the distant event while keeping the seal. Also isolate an effect of H.'
 ]
 export function fresh(w,at=Date.now()){
   const v=w.opening.slice()
   return {worldId:w.id,version:w.version,v,mark:'',question:'',pins:[],readings:[blank(),blank()],
     model:blank(),events:[{kind:'opening',at,v:v.slice(),outcome:simulate(w,v)}],decision:null,
-    predictions:Array.from({length:4},()=>({result:null,guard:null})),plan:null,
+    via:null,predictions:Array.from({length:twoMoves(w.goal)?5:4},()=>({result:null,guard:null})),plan:null,
     notes:'',help:[],revisions:[],transfer:null}
 }
 export const observations=d=>d.events.filter(e=>e.outcome)
@@ -65,40 +66,10 @@ function boundaryEvidence(obs){
   return false
 }
 export function evidence(w,obs) {
-  if(w.level===9)return boundaryEvidence(obs)
-  let change=false,disjoint=false,single=false,pulse=false,position=false,mirrored=false
-  let unmeasured=false,openTwin=false,sealPair=false
-  const data=new Map()
-  // Single-axis witnesses are found through neighbors, without a quadratic scan
-  // when all of the exploration sites have been visited.
-  for(const e of obs){
-    const {v,outcome:{result:r,guard:g}}=e
-    if(r!==obs[0].outcome.result)change=true
-    if(r===obs[0].outcome.result&&distance(v,obs[0].v)>=2)disjoint=true
-    if(!single||!unmeasured||!pulse||!position){
-      for(let i=0;i<(w.history?4:3);i++)for(let a=-2;a<=2;a++){
-        const pair=data.get(key(shifted(v,i,a)))
-        if(!pair||pair.result===r)continue
-        single=true
-        if(i===3){pulse=true;unmeasured ||= v[i]===0||a===0}
-        else position=true
-      }
-    }
-    if(w.shield){
-      openTwin ||= obs.some(b=>b.outcome.guard!==g&&b.outcome.result===r)
-      sealPair ||= g===1&&obs.some(b=>b.outcome.guard===1&&b.outcome.result!==r)
-    }
-    data.set(key(v),e.outcome)
-  }
-  if([2,5,6].includes(w.level)&&!disjoint){
-    disjoint=obs.some(a=>obs.some(b=>b.outcome.result===a.outcome.result&&distance(a.v,b.v)>=2))
-  }
-  if(w.level===6){
-    mirrored=obs.some(a=>obs.some(b=>!same(a.v,b.v)&&a.v[3]!==b.v[3]&&distance(a.v,b.v)>=2&&a.outcome.result===b.outcome.result))
-  }
-  return [false,change,disjoint&&single,single,pulse&&position,disjoint&&pulse,
-    mirrored&&pulse,unmeasured,openTwin&&sealPair,false,openTwin&&sealPair&&pulse][w.level]===true
+  return w.level===9?boundaryEvidence(obs):!!related(w,obs)
 }
+const controlled=w=>w.level===3||w.level===9
+const adjacent=(w,a,b)=>w.level===9?boundaryStep(a,b):distance(a,b)===1
 const bit=n=>n===0||n===1
 const ink=s=>typeof s==='string'&&!!s.trim()&&s.length<=160
 const seen=(list,v)=>list.some(e=>e.outcome&&same(e.v,v))
@@ -118,6 +89,15 @@ function informative(w,a,b) {
     }
   }
   if(!varied.every(Boolean))return false
+  // A single ad hoc exception anywhere in the domain cannot establish a
+  // repeatable distinction. Unknown outputs cannot supply a disagreement.
+  let disagreements=0
+  for(let i=0;i<points.length;i++){
+    const left=outputs[0][i],right=outputs[1][i]
+    if(bit(left)&&bit(right)&&left!==right)disagreements++
+    if(disagreements>=2)break
+  }
+  if(disagreements<2)return false
   // A constant shift of one one-dimensional threshold is a knob adjustment.
   const relevant=outputs.map(vals=>[0,1,2,3].filter(j=>{
     const groups=new Map()
@@ -149,13 +129,13 @@ export function contrast(w,d) {
   const predictions=models.map(c=>c.run(d.v).result)
   if(!predictions.every(bit))return {reason:'Each reading must predict 0 or 1 here. Try a comparison.'}
   if(predictions[0]===predictions[1])return {reason:'Both readings predict the same event here. Find a different experiment.'}
-  if(!informative(w,...models))return {reason:'Change which relationship matters. A constant, renamed copy or shifted threshold is not a second idea.'}
-  if(w.level===9){
+  if(!informative(w,...models))return {reason:'Change which relationship matters. Try a test that goes beyond a name change, a constant, a shifted threshold or a single exception.'}
+  if(controlled(w)){
     // Never consult the future. Keep every adjacent recording explained by
     // both ideas, so a test next to multiple edges can use any of them.
     const controls=[]
     for(const [i,e] of d.events.entries()){
-      if(e.outcome&&boundaryStep(e.v,d.v)&&models.every(m=>m.run(e.v).result===e.outcome.result))controls.push(i)
+      if(e.outcome&&adjacent(w,e.v,d.v)&&models.every(m=>m.run(e.v).result===e.outcome.result))controls.push(i)
     }
     return {predictions,controls}
   }
@@ -178,7 +158,7 @@ export function reveal(w,d,at=Date.now()){
   const index=d.events.length-1, lock=d.events[index]
   d.v=lock.v.slice()
   const event={kind:'reveal',at:Math.max(at,lock.at+1),v:d.v.slice(),index,outcome:simulate(w,d.v)}
-  if(w.level===9)event.boundary=changedControl(d.events,lock,event.outcome)
+  if(controlled(w))event[w.level===9?'boundary':'control']=changedControl(d.events,lock,event.outcome)
   d.events.push(event)
   return event
 }
@@ -200,7 +180,7 @@ export function replayEvidence(w,d) {
     if(e.kind==='seal'){
       const check=contrast(w,{...e,events:log})
       if(check.reason||!same(e.predictions,check.predictions)||e.outcome)return false
-      if(w.level===9&&(!Array.isArray(e.controls)||!same(e.controls,check.controls)))return false
+      if(controlled(w)&&(!Array.isArray(e.controls)||!same(e.controls,check.controls)))return false
     } else {
       if(!['sample','opening','reveal'].includes(e.kind)||i&&e.kind==='opening'||seen(log,e.v))return false
       const real=simulate(w,e.v)
@@ -208,9 +188,10 @@ export function replayEvidence(w,d) {
       if(e.kind==='reveal'){
         const lock=log.at(-1)
         if(lock?.kind!=='seal'||lock.at>=e.at||e.index!==i-1||!same(lock.v,e.v))return false
-        if(w.level===9){
+        if(controlled(w)){
           const expected=changedControl(log,lock,real)
-          const matches=expected?Array.isArray(e.boundary)&&same(e.boundary,expected):e.boundary===null
+          const preceding=w.level===9?e.boundary:e.control
+          const matches=expected?Array.isArray(preceding)&&same(preceding,expected):preceding===null
           if(!matches)return false
         }
       }

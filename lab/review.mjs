@@ -1,3 +1,4 @@
+import {omissions} from './omissions.mjs'
 // This module runs in the offline workshop only. It builds both editor
 // constructions from blank graphs and treats the frozen event log as untrusted.
 import assert from 'node:assert/strict'
@@ -6,7 +7,7 @@ import {record,buildSolution} from './record.mjs'
 import {contrast,observations,lastLock} from '../src/inquiry.mjs'
 import {gradeWorld} from '../src/assess.mjs'
 import {compile} from '../src/model.mjs'
-import {domain,key,same,distance,simulate,trace,lane,achieves,isReserved} from '../src/physics.mjs'
+import {domain,key,same,distance,simulate,trace,routeOptions,achieves,isReserved} from '../src/physics.mjs'
 
 const measured=(w,v)=>({v,...simulate(w,v)})
 function contrastCase(w,run,other,exclude=[]){
@@ -33,6 +34,13 @@ export function review(w){
   for(const k of ['premise','temptation','experiment','model','alternative','rival','demand','sense'])assert.ok(w[k],w.id+' lacks '+k)
   assert.match(w.id,/^u[0-9]{2,}$/)
   assert.ok(w.level>=1&&w.level<=10&&Number.isInteger(w.level))
+  assert.ok(Number.isSafeInteger(w.version)&&w.version>0)
+  assert.ok(Number.isSafeInteger(w.kind)&&w.kind>=0)
+  assert.ok(['sight','combined','sound'].includes(w.sense))
+  assert.equal(w.history,w.level>=4)
+  assert.equal(w.shield,[8,10].includes(w.level))
+  if(w.sense==='combined')assert.ok(w.history)
+  if(w.level===4)assert.equal(w.sense,'combined')
   assert.equal(simulate(w,w.opening).result,1)
   assert.ok(!isReserved(w,w.opening))
   assert.ok(w.training.length===(w.history?4:3))
@@ -46,11 +54,13 @@ export function review(w){
       assert.ok([a,b].every(v=>isReserved(w,v)===hidden))
     }
   }
-  assert.ok([...w.forecast,...lane(w.goal)].every(v=>isReserved(w,v)))
+  const routes=routeOptions(w.goal)
+  const cases=routes.flatMap(r=>r.via?[r.via,r.to]:[r.to])
+  assert.ok([...w.forecast,w.goal.from,...cases].every(v=>isReserved(w,v)))
   assert.equal(distance(...w.forecast),1)
-  const successes=lane(w.goal).filter(v=>achieves(w,w.goal,v))
-  const miss=lane(w.goal).find(v=>!same(v,w.goal.from)&&!achieves(w,w.goal,v)&&
-    (!w.shield||simulate(w,v).result===w.goal.target&&!simulate(w,v).guard))
+  const successes=routes.filter(r=>achieves(w,w.goal,r.to,undefined,r.via))
+  const miss=routes.find(r=>!achieves(w,w.goal,r.to,undefined,r.via)&&
+    (!w.shield||simulate(w,r.to).result===w.goal.target&&!simulate(w,r.to).guard))
   assert.ok(miss&&successes.length,w.id+' needs a real choice')
   const constructions=[false,true].map(alt=>{
     const d=record(w,alt)
@@ -65,7 +75,7 @@ export function review(w){
     assert.ok(lock.at<d.events[index+1].at)
     return {signature,expression:alt?w.alternative:w.model,rim:alt?w.alternativeSeal:w.seal,
       nodes:d.model.rows.length,investigation:observations(d).map(e=>e.v),test:lock.v,
-      forecasts:lock.predictions,decision:d.decision.action,plan:d.plan}
+      forecasts:lock.predictions,decision:d.decision.action,via:d.via,plan:d.plan}
   })
   assert.notEqual(constructions[0].signature,constructions[1].signature,w.id+' needs a second construction')
   const run=v=>simulate(w,v)
@@ -84,10 +94,10 @@ export function review(w){
     cases:points.length,learningCases:fresh.length,opening:measured(w,w.opening),
     consequences:[measured(w,w.opening),measured(w,second)],
     impossibility:{v:forbidden,forbiddenResult:1,actual:run(forbidden).result},
-    alternatives,training:w.training,depth,
+    alternatives,omittedInputs:omissions(w),training:w.training,depth,
     constructions:constructions.map(({signature,...fields})=>fields),
     forecast:w.forecast.map(v=>measured(w,v)),hiddenPairs:w.withheld,
-    requirement:w.goal,protection:w.shield?'Rim sealed throughout both settled endpoints':'None',
-    successes,failure:{...measured(w,miss),required:w.goal.target},tolerance:0
+    requirement:w.goal,protection:w.shield?'Rim sealed at each settled state, including any intermediate point':'None',
+    successes,failure:{...measured(w,miss.to),via:miss.via,required:w.goal.target},tolerance:0
   }
 }

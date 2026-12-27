@@ -43,10 +43,32 @@ export function outcomeEqual(real,other){
 export function lane(task){
   return (task.axis===3?beats:space).map(t=>shifted(task.from,task.axis,t))
 }
-export function achieves(w,task,v,run=p=>simulate(w,p)){
-  if(!legal(w,v)||same(v,task.from)||!lane(task).some(p=>same(p,v)))return false
+export const twoMoves=task=>Number.isInteger(task?.turn)
+export const firstSteps=task=>(twoMoves(task)?[task.axis,task.turn]:[task.axis])
+  .flatMap(axis=>lane({...task,axis})).filter(v=>!same(v,task.from))
+export function nextSteps(task,via){
+  if(!twoMoves(task)||!firstSteps(task).some(v=>same(v,via)))return []
+  const axis=via[task.axis]===task.from[task.axis]?task.axis:task.turn
+  return lane({axis,from:via}).filter(v=>!same(v,via))
+}
+export function routeOptions(task){
+  const starts=firstSteps(task)
+  if(!twoMoves(task))return starts.map(to=>({via:null,to}))
+  return starts.flatMap(via=>nextSteps(task,via).map(to=>({via,to})))
+}
+export function isRoute(task,to,via){
+  if(!Array.isArray(to))return false
+  return twoMoves(task)?Array.isArray(via)&&nextSteps(task,via).some(v=>same(v,to)):
+    via==null&&firstSteps(task).some(v=>same(v,to))
+}
+export function questions(w,d){
+  return [...w.forecast,w.goal.from,...(twoMoves(w.goal)?[d.via]:[]),d.plan]
+}
+export function achieves(w,task,v,run=p=>simulate(w,p),via=null){
+  if(!legal(w,v)||!isRoute(task,v,via))return false
   const a=run(task.from),b=run(v)
-  return a.result===1-task.target&&b.result===task.target&&(!w.shield||a.guard===1&&b.guard===1)
+  return a.result===1-task.target&&b.result===task.target&&
+    (!w.shield||a.guard===1&&b.guard===1&&(!twoMoves(task)||run(via).guard===1))
 }
 export function witnesses(w,axis){
   const out=[]

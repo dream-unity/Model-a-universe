@@ -18,7 +18,7 @@ export const pilots=[
     'Raise two reaches together without changing their excess. Then swap who made the first claim and protect the outer bond.',
     (x,y,z,h)=>{const a=x-h,b=y+h;return [Math.abs(Math.abs(a)-Math.abs(b))>Math.abs(z),a*b<=0]},
     '(> (gap (abs (- x h)) (abs (+ y h))) (abs z))',
-    '(< (sq z) (sq (- (abs (+ y h)) (abs (- x h)))))',
+    '(> (min (abs (+ x y)) (gap (- x h) (+ y h))) (abs z))',
     '(<= (* (- x h) (+ y h)) 0)',
-    '(not (> (* (+ h y) (- x h)) 0))')
+    '(<= (abs (+ x y)) (max (gap x h) (abs (+ y h))))')
 ]

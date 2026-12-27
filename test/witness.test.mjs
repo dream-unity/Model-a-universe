@@ -5,6 +5,10 @@ import {domain, isReserved, same, shifted, simulate} from '../src/physics.mjs'
 import {fresh, observe} from '../src/inquiry.mjs'
 import {paths, settle, launch, recordWitness, hasWitness} from '../src/witness.mjs'
 import {witnessButton} from '../src/witness-view.mjs'
+import {gradeWorld} from '../src/assess.mjs'
+import {books} from '../lab/books.mjs'
+import {prepare} from '../lab/setup.mjs'
+import {record} from '../lab/record.mjs'
 
 const worlds = catalog.filter(w => w.level === 7)
 const unmeasured = v => shifted(v, 3, 0)
@@ -127,6 +131,29 @@ test('Only a matched route with a different arrival establishes the contrast', (
   }
 })
 
+test('Different sites or two active tools cannot replace the untouched control', () => {
+  for (const w of worlds) {
+    const available = domain(w).filter(v => !isReserved(w, v))
+    const a = available.find(v => v[3] === -1 && !isReserved(w, shifted(v, 3, 1)) &&
+      simulate(w, v).result !== simulate(w, shifted(v, 3, 1)).result)
+    assert.ok(a, w.id)
+    const b = shifted(a, 3, 1)
+    const other = available.find(v => v[3] === 0 && !same(v, unmeasured(a)) &&
+      simulate(w, v).result !== simulate(w, a).result)
+    const d = fresh(w, 10)
+    for (const point of [a, b, other]) {
+      d.v = point.slice()
+      observe(w, d, d.events.length + 10)
+      const index = d.events.findIndex(e => same(e.v, point))
+      recordWitness(w, d, index, 'far')
+    }
+    const [first, second, third] = d.witnesses
+    assert.notEqual(first.port, second.port)
+    assert.notEqual(first.port, third.port)
+    assert.equal(hasWitness(w, d), false, w.id)
+  }
+})
+
 test('No pre-reveal measurements, held-out site queries, invented trajectories or substituted editions', () => {
   const w = worlds[0]
   const {d, indexes: [i, j]} = experiment(w)
@@ -169,5 +196,109 @@ test('No pre-reveal measurements, held-out site queries, invented trajectories o
     const changed = structuredClone(d)
     damage(changed)
     assert.equal(hasWitness(w, changed), false, String(damage))
+  }
+})
+
+test('A valid model still needs a physical experiment, and removing it produces no verdict', () => {
+  for (const w of worlds) {
+    const book = prepare(books.find(entry => entry.id === w.id))
+    for (const alternate of [false, true]) {
+      const d = record(book, alternate)
+      assert.equal(gradeWorld(w, d).result, 1, w.id)
+      const corrupted = structuredClone(d)
+      corrupted.witnesses[0].points[0][1]++
+      assert.equal(gradeWorld(w, corrupted).result, 0, w.id)
+      const display = structuredClone(d)
+      display.events[0].outcome.result ^= 1
+      assert.equal(hasWitness(w, display), true)
+      assert.equal(gradeWorld(w, display).result, 0, w.id)
+      delete d.witnesses
+      assert.equal(gradeWorld(w, d).result, 0, w.id)
+    }
+  }
+})
+
+if (process.env.MAU_BROWSER) test('A player can launch, compare, replay and recover the experiment on desktop and touch', async t => {
+  const {chromium} = await import('playwright-core')
+  const {server} = await import('../tools/serve.mjs')
+  const service = server()
+  await new Promise(resolve => service.listen(0, '127.0.0.1', resolve))
+  t.after(() => service.close())
+  const url = 'http://127.0.0.1:' + service.address().port + '/model-a-universe/'
+  const browser = await chromium.launch({executablePath: process.env.MAU_BROWSER, args: ['--no-sandbox', '--disable-dev-shm-usage']})
+  t.after(() => browser.close())
+  for (const sense of ['sight', 'combined', 'sound']) {
+    const w = worlds.find(world => world.sense === sense)
+    const phone = sense === 'sound'
+    const context = await browser.newContext({
+      viewport: phone ? {width: 360, height: 800} : {width: 1366, height: 900},
+      isMobile: phone, hasTouch: phone, reducedMotion: phone ? 'reduce' : 'no-preference'
+    })
+    // Only the draw is fixed. Use ordinary in-game controls and a clean browser profile.
+    await context.addInitScript(r => { Math.random = () => r }, (worlds.indexOf(w) + .5) / worlds.length)
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', e => errors.push(e.stack))
+    page.setDefaultTimeout(5000)
+    const find = q => page.locator(q).filter({visible: true}).first()
+    const press = q => phone ? find(q).tap() : find(q).click()
+    const hit = name => press('[data-do="' + name + '"]')
+    try {
+      await page.goto(url)
+      await hit('settings')
+      await page.check('[data-pref=raw]')
+      await hit('close')
+      await hit('fixed')
+      await page.selectOption('#fixed', '7')
+      await hit('begin')
+      await find('[data-do=witness]').waitFor()
+      const {d, indexes} = experiment(w)
+      for (const i of indexes) {
+        if (i === 0) continue
+        for (const [axis, value] of d.events[i].v.entries()) await hit('coord:' + axis + ':' + value)
+        await hit('sample')
+      }
+      await hit('tab:2')
+      assert.match(await page.innerText('#work'), /Still to observe/)
+      if (sense !== 'sight') await hit('toggleTrace')
+      await hit('witness')
+      if (sense !== 'sight') {
+        const labels = await page.textContent('#tracer-event')
+        assert.equal(labels.includes(' X '), sense === 'combined')
+        assert.doesNotMatch(labels, /Untouched| H /)
+      }
+      for (const i of indexes) {
+        await page.selectOption('#tracer-event', String(i))
+        if (sense !== 'sight') await press('#tracer-listen')
+        await press('#tracer-launch')
+        if (sense !== 'sight') {
+          assert.equal(await page.locator('#tracer-report svg').count(), 0)
+          assert.doesNotMatch(await page.innerText('#tracer-log'), /Reached the/)
+        }
+      }
+      if (sense !== 'sight') await press('#tracer-raw')
+      const log = await page.innerText('#tracer-log')
+      assert.match(log, /Reached the near side/)
+      assert.match(log, /Reached the far side/)
+      await press('[data-shot="0"]')
+      assert.equal(await page.locator('[data-shot]').count(), 2)
+      assert.equal(await page.locator('#tracer-report svg').count(), 1)
+      assert.ok(await page.locator('#sheet').evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= visualViewport.width + 1))
+      await hit('close')
+      assert.match(await page.innerText('#work'), /Evidence recorded/)
+      await page.reload()
+      await find('[data-do=witness]').waitFor()
+      assert.match(await page.innerText('#work'), /Evidence recorded/)
+      await hit('witness')
+      assert.equal(await page.locator('[data-shot]').count(), 2)
+      await page.selectOption('#tracer-path', 'high')
+      await press('#tracer-launch')
+      if (await page.isVisible('#tracer-raw')) await press('#tracer-raw')
+      assert.match(await page.innerText('#tracer-report'), /Straight through/)
+      assert.deepEqual(errors, [])
+    } finally {
+      await context.close()
+    }
   }
 })

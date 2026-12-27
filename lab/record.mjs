@@ -1,9 +1,10 @@
 // Deterministic recorded player. No privileged state enters the construction.
 // The replay file emitted by the author command includes both pre-outcome snapshots.
+import {related} from '../src/comparisons.mjs'
 import {recordWitness} from '../src/witness.mjs'
 import {fresh,observe,pin,contrast,seal,reveal,decide,observations,evidence,boundaryStep} from '../src/inquiry.mjs'
 import {build} from './notation.mjs'
-import {simulate,domain,key,same,isReserved,lane,achieves} from '../src/physics.mjs'
+import {simulate,domain,key,same,distance,isReserved,routeOptions,questions,achieves} from '../src/physics.mjs'
 import {compile} from '../src/model.mjs'
 export function buildSolution(w,alt=false){
   return alt?build(w.alternative,w.alternativeSeal,'Field'):build(w.model,w.seal,'Trace')
@@ -12,10 +13,10 @@ export function buildSolution(w,alt=false){
 // nine seek a shared anchor where only one reading expects an edge reversal.
 function experiment(w,probes,run,guess){
   const disagrees=v=>guess(v).result!==run(v).result
-  if(w.level!==9)return {point:probes.find(disagrees)}
+  if(w.level!==9&&w.level!==3)return {point:probes.find(disagrees)}
   const controls=[w.opening,...probes].filter(v=>!disagrees(v))
   for(const point of probes.filter(disagrees)){
-    const control=controls.find(v=>boundaryStep(v,point)&&run(v).result!==run(point).result)
+    const control=controls.find(v=>(w.level===9?boundaryStep(v,point):distance(v,point)===1)&&run(v).result!==run(point).result)
     if(control)return {control,point}
   }
   return {}
@@ -24,29 +25,15 @@ function experiment(w,probes,run,guess){
 // change which preparation / rim condition gets investigated first.
 function followUp(w,d,probes,training,run,alt){
   const cases=[]
-  if(w.level===7){
-    for(const measured of probes){
-      if(measured[3]===0)continue
-      const rest=[...measured.slice(0,3),0]
-      if(isReserved(w,rest)||run(rest).result===run(measured).result)continue
-      cases.push(...(alt?[measured,rest]:[rest,measured]))
-      break
-    }
+  if(![1,3,9].includes(w.level)){
+    const predicted=[...observations(d),...probes.map(v=>({v,outcome:run(v)}))]
+    const targets=related(w,predicted)
+    if(targets)cases.push(...(alt?targets.reverse():targets))
   }
   if(w.level===9){
     const inside=probes.find(v=>v[3]===d.v[3]&&v.slice(0,3).every(n=>Math.abs(n)<2)&&
       !d.events.some(e=>same(e.v,v)))
     if(inside)cases.push(inside)
-  }
-  if(w.shield){
-    const goals=[[1,1],[0,1],[null,0]]
-    if(alt)goals.reverse()
-    for(const [effect,rim] of goals){
-      const meets=({result,guard})=>guard===rim&&(effect===null||result===effect)
-      if(observations(d).some(e=>meets(e.outcome)))continue
-      const proposed=probes.find(v=>meets(run(v)))
-      if(proposed)cases.push(proposed)
-    }
   }
   return [...cases,...training,...probes]
 }
@@ -60,7 +47,7 @@ export function record(w,alt=false) {
   const p=buildSolution(w,alt)
   const probes=domain(w).filter(v=>!isReserved(w,v)&&!same(v,w.opening))
   const training=w.training.flat()
-  const choices=lane(w.goal)
+  const choices=routeOptions(w.goal)
   if(alt){
     probes.reverse()
     training.reverse()
@@ -102,9 +89,11 @@ export function record(w,alt=false) {
   if(w.level===7)for(const [i,e] of d.events.entries()){
     if(e.outcome)recordWitness(w,d,i,alt?'far':'left',tick++)
   }
-  d.plan=choices.find(v=>achieves(w,w.goal,v,run))
-  if(!d.plan)throw Error(w.id+' no plan')
-  d.predictions=[...w.forecast,w.goal.from,d.plan].map(v=>run(v))
+  const selected=choices.find(r=>achieves(w,w.goal,r.to,run,r.via))
+  if(!selected)throw Error(w.id+' no plan')
+  d.via=selected.via
+  d.plan=selected.to
+  d.predictions=questions(w,d).map(v=>run(v))
   return d
 }
 export function attempt(w,d){

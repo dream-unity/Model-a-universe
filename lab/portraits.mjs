@@ -125,7 +125,7 @@ export function portrait(w){
   ][family]+'.'
   return {
     firstEvent:event?
-      (sight?'The opening settles into the '+(event.result?second:first).toLowerCase()+' state.':
+      (sight?'The opening settles at “'+(event.result?second:first)+'”.':
         'The opening response has '+(event.result?'two contacts.':'one contact.'))
       +(shield?(sight?' The rim is '+(event.guard?'sealed.':'open.'):' The rim group has '+(event.guard?'two contacts.':'one contact.')):'')
       :'The opening is assigned during review.',

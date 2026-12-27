@@ -29,8 +29,8 @@ export function comparison(){
 }
 export function guide(w){
   showSheet('Investigating this world',`<div class="prose">
-    <p><b>Begin with a difference.</b> Use the camera to look around. Each mark on X, Y and Z is one step from the centre. Tap inside the cube to move on a plane or use the controls for any axis.${w.history?' H selects the earlier event. Each run starts with that preparation.':''}</p>
-    ${w.level===7?'<p>H at zero leaves the site untouched. The two other settings apply different measuring actions. Afterwards an independent trace records what was left behind.</p>':''}
+    <p><b>Begin with a difference.</b> ${w.sense==='sound'?'Play X, Y and Z one at a time with the speaker buttons. Use minus and plus to move through each direction. The signal key explains how to hear a position.':'Orbit by dragging, or use the camera controls. Each mark on X, Y and Z is one step. Tap inside the cube to move on a plane, or choose a setting on any axis.'}${w.history?' H selects the earlier event. Each run starts with that preparation.':''}</p>
+    ${w.level===7?'<p>H at zero leaves the site untouched. The two other settings apply different measuring actions. In Observe or Model, use <b>Send a tracer</b>. Try the same launch on an untouched and a measured copy. Look for a different arrival after the tool has gone.</p>':''}
     <p><b>Choose two moments.</b> Pin a before and after, or compare two recordings. Give the difference a name or a glyph. Choose a question you could settle.</p>
     <p><b>Build two readings.</b> Both have to explain the opening. Move to a new position where their predictions disagree. Seal them before running that test.</p>
     <p><b>Make the effect yourself.</b> Keep or revise your idea. Forecast two fresh events, then plan a move with its own before and after. Only your first complete submission counts.</p>
@@ -42,6 +42,7 @@ export function manual(){
   showSheet('From a mark to a rule',`<div class="prose">
     <p>Click <b>Add step</b>. Name a mark and pick a relationship. For each input, choose a direction, an earlier pulse, a number or one of your own marks. A mark follows whichever case you inspect.</p>
     <p>Try a reversible example. Choose <b>Use</b> with any input. Move that direction and watch the number at the end of the row. Press <b>Undo</b> to remove the step again.</p>
+    <p><b>Draw a region</b> makes marks from two corners. Choose a plane, then extend the region through other slices or keep it on one. You can combine regions, turn them inside out and edit all the resulting steps.</p>
     <p>Make a new step that uses the first. You can rearrange rows freely. They refer to each other by identity, so changing a name never changes the result. A loop or missing input gives “?”.</p>
     <p>Choose the step that will predict the event. Comparisons give <b>1</b> for true and <b>0</b> for false. A negative value is still present. “Keep if true” returns its second input if its first is nonzero, else zero. Remainder uses absolute sizes. Division by zero gives “?”.</p>
     <p>Reading A and B are your own proposals. Copy one and change what it depends on. Both need to work on the first recording. Pick a new experiment that tells them apart, then seal their predictions.</p>
@@ -60,6 +61,7 @@ export function menu(t,review){
 }
 export function confirmAction(action){
   const [title,info,caption]={
+    ambiguous:['Save this ambiguity?','Your work and both readings will move to unscored review. Your adaptive streak stays unchanged.','Save and continue'],
     skip:['Skip this universe?','Your notes will move to the fieldbook for unscored review. This world will never count as fresh again. Your streak stays the same.','Skip'],
     recognise:['Recognise this law?','The fieldbook will flag it for review. Any verdict already earned stays final. The next fresh investigation counts normally.','Flag and replace'],
     end:['End this session?','Unsubmitted work will move to unscored review. Completed results stay in your fieldbook. Closing the page without ending the session lets you resume it.','End session'],
@@ -71,10 +73,19 @@ export function fieldbook(state,active=false){
   const all=state.history
   const stats=all.concat(state.trial||[]),complete=stats.filter(t=>t.verdict)
   const current=state.trial
+  const practiceCorrections=complete.filter(t=>t.verdict.result===-1&&t.draft?.lastPractice?.result===1).length
+  const experiments=stats.reduce((n,t)=>n+(t.draft?.events?.filter(e=>e.kind==='reveal').length||0),0)
+  const mental=complete.filter(t=>t.draft?.transfer?.mind)
+  const held=mental.filter(t=>t.draft.transfer.mind.answer===t.draft.transfer.mind.actual.result).length
+  const guidance=complete.filter(t=>t.submission?.answers?.help?.includes('editor')).length
   const summary=complete.filter(t=>t.verdict.result>0).length+' discoveries · '+complete.length+' submitted'
   const choices=stats.map((t,i)=>[i,('Level '+t.level+' · '+(t.draft?.mark||'Untitled')+' · '+(i+1))])
   showSheet('Fieldbook',`
     <p>${summary}</p><small>Stored only in this browser. Review never changes a streak.</small>
+    ${stats.length?`<details class="fold"><summary>How I investigate</summary>
+      <p>${experiments} sealed experiments · ${practiceCorrections} corrections that passed in practice</p>
+      <p>${held} of ${mental.length} latest mental rehearsals matched the outcome. ${complete.filter(t=>t.draft?.transfer?.proof).length} investigations include a tested claim.</p>
+      <p class="hint">You opened the editor guide in ${guidance} of ${complete.length} submitted investigations. Ordinary guidance and accessibility settings have no effect on credit.</p></details>`:''}
     ${current?btn('leaveReview',icon('arrow')+' Return to live investigation','primary full'):''}
     ${!all.length?'<p class="hint">When you finish, skip or leave an investigation, its recordings and marks will appear here.</p>':''}
     ${!state.session&&all.length>1?`<details class="fold"><summary>Compare two investigations</summary>
@@ -84,7 +95,7 @@ export function fieldbook(state,active=false){
       const s=t.verdict?.result
       return btn('review:'+i,`<span><small>Level ${t.level} · ${t.fixed?'Fixed':'Adaptive'} · ${new Date(t.startedAt).toLocaleDateString()}</small>
         <strong>${esc(t.draft?.mark||'Untitled investigation')}</strong>
-        <small>${t.recognised?'Recognised · ':''}${s===1?'Correct':s===-1?'Incorrect':'Unscored'} · ${t.draft?observations(t.draft).length:1} recordings</small></span><span>Review ${icon('arrow',14)}</span>`,'replay')
+        <small>${t.recognised?'Recognised · ':t.draft?.ambiguity?'Ambiguity · ':''}${s===1?'Correct':s===-1?'Incorrect':'Unscored'} · ${t.draft?observations(t.draft).length:1} recordings</small></span><span>Review ${icon('arrow',14)}</span>`,'replay')
     }).reverse().join('')}</div>
     ${state.session?'':Object.entries(state.fixedResults).length?`<details class="fold"><summary>Fixed level results</summary>${Object.entries(state.fixedResults).map(([n,t])=>`<p>Level ${n} · ${t.right} correct · ${t.wrong} incorrect</p>`).join('')}</details>`:''}
   `,'wide')
@@ -101,7 +112,7 @@ export function compareNotes(a,b,catalog){
     })
   }
   const item=(t,d)=>`<div class="compareNote"><small>Level ${t.level}</small><h3>${esc(d?.mark||'Unmarked')}</h3><p>${esc(d?.question||'No question saved')}</p>
-    <p class="hint">${esc(d?.notes||'')}</p></div>`
+    <p class="hint">${esc(t.draft?.notes||d?.notes||'')}</p></div>`
   showSheet('Between discoveries',`<div class="two">${item(a,da)}${item(b,db)}</div>
     <p>Which question was worth asking again? Which assumption would have misled you?</p>
     ${failure?`<p class="hint">At ${esc(position(second,failure.v))}, the first model disagrees with the second recording.</p>${btn('crossReplay','Replay this disagreement','secondary full')}`:'<p class="hint">These recordings give no directly comparable disagreement.</p>'}`,'wide')
