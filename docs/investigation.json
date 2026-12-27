@@ -1,0 +1,344 @@
+{
+  "clock": "Monotonic ticks in a reproducible editor replay. No human data.",
+  "trial": {
+    "worldId": "u01",
+    "version": 1,
+    "v": [
+      -1,
+      1,
+      -1,
+      0
+    ],
+    "mark": "ϕ",
+    "question": "When will my mark stop recurring?",
+    "pins": [
+      {
+        "event": 0,
+        "phase": 0
+      },
+      {
+        "event": 0,
+        "phase": 1
+      }
+    ],
+    "readings": [
+      {
+        "rows": [
+          {
+            "id": "@1",
+            "name": "Trace 1",
+            "op": "*",
+            "a": "y",
+            "b": "z"
+          },
+          {
+            "id": "@2",
+            "name": "Trace 2",
+            "op": "*",
+            "a": "x",
+            "b": "@1"
+          },
+          {
+            "id": "@3",
+            "name": "Trace 3",
+            "op": "zero",
+            "a": "@2",
+            "b": ""
+          }
+        ],
+        "out": "@3",
+        "guard": ""
+      },
+      {
+        "rows": [
+          {
+            "id": "@1",
+            "name": "Local 1",
+            "op": "zero",
+            "a": "z",
+            "b": ""
+          }
+        ],
+        "out": "@1",
+        "guard": ""
+      }
+    ],
+    "model": {
+      "rows": [
+        {
+          "id": "@1",
+          "name": "Trace 1",
+          "op": "*",
+          "a": "y",
+          "b": "z"
+        },
+        {
+          "id": "@2",
+          "name": "Trace 2",
+          "op": "*",
+          "a": "x",
+          "b": "@1"
+        },
+        {
+          "id": "@3",
+          "name": "Trace 3",
+          "op": "zero",
+          "a": "@2",
+          "b": ""
+        }
+      ],
+      "out": "@3",
+      "guard": ""
+    },
+    "events": [
+      {
+        "kind": "opening",
+        "at": 100,
+        "v": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "outcome": {
+          "result": 1,
+          "guard": null
+        }
+      },
+      {
+        "kind": "seal",
+        "at": 101,
+        "mark": "ϕ",
+        "question": "When will my mark stop recurring?",
+        "pins": [
+          {
+            "event": 0,
+            "phase": 0
+          },
+          {
+            "event": 0,
+            "phase": 1
+          }
+        ],
+        "v": [
+          -2,
+          0,
+          -2,
+          0
+        ],
+        "readings": [
+          {
+            "rows": [
+              {
+                "id": "@1",
+                "name": "Trace 1",
+                "op": "*",
+                "a": "y",
+                "b": "z"
+              },
+              {
+                "id": "@2",
+                "name": "Trace 2",
+                "op": "*",
+                "a": "x",
+                "b": "@1"
+              },
+              {
+                "id": "@3",
+                "name": "Trace 3",
+                "op": "zero",
+                "a": "@2",
+                "b": ""
+              }
+            ],
+            "out": "@3",
+            "guard": ""
+          },
+          {
+            "rows": [
+              {
+                "id": "@1",
+                "name": "Local 1",
+                "op": "zero",
+                "a": "z",
+                "b": ""
+              }
+            ],
+            "out": "@1",
+            "guard": ""
+          }
+        ],
+        "predictions": [
+          1,
+          0
+        ]
+      },
+      {
+        "kind": "reveal",
+        "at": 102,
+        "v": [
+          -2,
+          0,
+          -2,
+          0
+        ],
+        "index": 1,
+        "outcome": {
+          "result": 1,
+          "guard": null
+        }
+      },
+      {
+        "kind": "sample",
+        "v": [
+          -1,
+          1,
+          -1,
+          0
+        ],
+        "at": 104,
+        "outcome": {
+          "result": 0,
+          "guard": null
+        }
+      }
+    ],
+    "decision": {
+      "index": 2,
+      "action": "A",
+      "at": 103
+    },
+    "predictions": [
+      {
+        "result": 0,
+        "guard": null
+      },
+      {
+        "result": 1,
+        "guard": null
+      },
+      {
+        "result": 0,
+        "guard": null
+      },
+      {
+        "result": 1,
+        "guard": null
+      }
+    ],
+    "plan": [
+      0,
+      1,
+      2,
+      0
+    ],
+    "notes": "",
+    "help": [],
+    "revisions": [
+      {
+        "index": 2,
+        "action": "A",
+        "at": 103,
+        "prior": {
+          "rows": [],
+          "out": "",
+          "guard": ""
+        }
+      }
+    ],
+    "transfer": null
+  },
+  "result": {
+    "result": 1,
+    "checks": {
+      "inquiry": true,
+      "model": true,
+      "forecast": true,
+      "intervention": true
+    },
+    "mismatch": null,
+    "covered": 125,
+    "distinction": {
+      "mark": "ϕ",
+      "question": "When will my mark stop recurring?",
+      "predictions": [
+        1,
+        0
+      ],
+      "retained": "A",
+      "observed": 1,
+      "test": [
+        -2,
+        0,
+        -2,
+        0
+      ]
+    },
+    "challenge": [
+      {
+        "v": [
+          2,
+          1,
+          -2,
+          0
+        ],
+        "actual": {
+          "result": 0,
+          "guard": null
+        },
+        "model": {
+          "result": 0,
+          "guard": null
+        }
+      },
+      {
+        "v": [
+          2,
+          0,
+          -2,
+          0
+        ],
+        "actual": {
+          "result": 1,
+          "guard": null
+        },
+        "model": {
+          "result": 1,
+          "guard": null
+        }
+      },
+      {
+        "v": [
+          -2,
+          1,
+          2,
+          0
+        ],
+        "actual": {
+          "result": 0,
+          "guard": null
+        },
+        "model": {
+          "result": 0,
+          "guard": null
+        }
+      },
+      {
+        "v": [
+          0,
+          1,
+          2,
+          0
+        ],
+        "actual": {
+          "result": 1,
+          "guard": null
+        },
+        "model": {
+          "result": 1,
+          "guard": null
+        }
+      }
+    ]
+  }
+}

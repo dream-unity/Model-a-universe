@@ -1,0 +1,27 @@
+{
+  "name": "model-a-universe",
+  "private": true,
+  "version": "0.1.0",
+  "description": "An experimental spatial investigation game for Emergent Mathematics",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "author": "node tools/author.mjs",
+    "check:brief": "node test/Model-a-Universe-Checks.mjs ./test/adapter.mjs",
+    "test": "node --test test/*.test.mjs && npm run check:brief",
+    "test:browser": "node test/browser.mjs",
+    "build": "node tools/build.mjs",
+    "test:editor": "node test/editor-browser.mjs",
+    "test:scene": "node test/scene-browser.mjs",
+    "test:endurance": "node test/endurance.mjs",
+    "verify": "npm test && npm run author && node tools/build.mjs --check"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "playwright-core": "1.57.0",
+    "esbuild": "0.25.12"
+  }
+}

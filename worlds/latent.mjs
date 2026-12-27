@@ -1,0 +1,190 @@
+import {entry} from './design.mjs'
+const {abs:A,min:m,max:M,sign:S}=Math
+const fold=(name,list)=>list.reduce((p,q)=>'('+name+' '+p+' '+q+')')
+const sum=(...a)=>fold('+',a),all=(...a)=>fold('and',a),any=(...a)=>fold('or',a)
+const axis=['x','y','z'],seeds=['x','y','h']
+const vacancy=t=>all(...seeds.map(v=>`(!= ${v} ${t})`))
+const filled=z=>'(not '+vacancy(z)+')'
+const lag='(+ (+ (* x y) z) h)'
+const a0='(+ x h)',a1='(+ y (* x h))',a2='(+ z (* y h))'
+const track=[a0,a1,a2]
+const low=fold('min',track),high=fold('max',track)
+const best=(a,b)=>`(if (<= (abs ${a}) (abs ${b})) ${a})`
+const select=(a,b)=>`(+ ${best(a,b)} (if (< (abs ${b}) (abs ${a})) ${b}))`
+const rival=(a,b)=>`(+ ${a} (if (< (sq ${b}) (sq ${a})) (- ${b} ${a})))`
+const ordered=['x','y','z'],cycle=ordered.map((a,i)=>[a,ordered[(i+1)%3]])
+const peaks=cycle.map(([a,b])=>`(> ${a} ${b})`)
+const unit='(+ 1 (abs h))'
+const equal2=(a,b)=>`(= ${a} ${b})`
+const petal=axis.map(v=>`(+ (sq ${v}) (* h ${v}))`)
+
+export const latent=[
+  entry(5,1,'persistence',
+    'An earlier pulse leaves a signed debt. The first two reaches manufacture their signed area and the last adds a stride. Five debts annihilate without a trace. Only freedom from debt allows the next form.',
+    'Every cancellation needs an equal opposite, so the total must be zero.',
+    'Make a total of five out of unequal factors. Then reverse the last step while leaving the signed product unchanged.',
+    (x,y,z,h)=>[(x*y+z+h)%5===0],
+    '(zero (rem '+lag+' (+ 2 3)))',
+    '(or (zero '+lag+') (= (abs '+lag+') (+ 2 3)))'),
+  entry(5,2,'absence',
+    'A space hears only the earliest unborn name. The pulse and the first two reaches take their own signed names. Depth may claim the first unclaimed nonnegative name. If that name is too large the space remains silent.',
+    'Any unoccupied nonnegative name is available.',
+    'Leave a hole below an unused depth. Move the pulse into that hole without changing the other readings.',
+    (x,y,z,h)=>{const s=new Set([x,y,h]);let i=0;while(s.has(i))i++;return [z===i]},
+    any(all('(zero z)',vacancy(0)),all('(= z 1)',filled(0),vacancy(1)),all('(= z 2)',filled(0),filled(1),vacancy(2))),
+    '(= z '+sum(filled(0),all(filled(0),filled(1)),all(filled(0),filled(1),filled(2)))+')'),
+  entry(5,3,'direction',
+    'A direction survives a vote only if the pulse and the first two reaches could outvote the entire depth together. Abstentions count for neither side and every nonzero reach speaks exactly once.',
+    'A large reach casts more votes than a short one.',
+    'Change the size of a vote without changing its direction. Let a silent measure speak directly against an existing vote.',
+    (x,y,z,h)=>[A(S(x)+S(y)+h)>A(z)],
+    '(> (abs (+ h (+ (sign x) (sign y)))) (abs z))',
+    '(> (sq '+sum('h','(> x 0)','(> y 0)','(neg (< x 0))','(neg (< y 0))')+') (sq z))'),
+  entry(5,4,'history',
+    'Each new step hears only its immediate predecessor, never an older echo. The pulse is the predecessor of the first step. A strictly positive total of consecutive signed exchanges keeps the past audible.',
+    'Only the first and final steps can leave an echo.',
+    'Use a silent middle to isolate the earliest exchange. Reverse both ends together while holding the inner pair fixed.',
+    (x,y,z,h)=>[x*h+y*x+z*y>0],
+    '(> '+sum('(* x h)','(* x y)','(* y z)')+' 0)',
+    '(> (* x (+ h y)) (neg (* y z)))'),
+  entry(5,5,'substitution',
+    'Things cannot travel with their own past. An arriving reach exchanges its carried value with the earlier pulse whenever that would strictly reduce its size. The first two travellers each make the exchange separately. The last reach must recognise their signed sum.',
+    'Tied arrivals also exchange what they carry.',
+    'Keep the pulse and first traveller tied in size but reverse their signs. Send two larger travellers past the same pulse to check whether it is consumed.',
+    (x,y,z,h)=>{const keep=n=>A(n)<=A(h)?n:h;return [keep(x)+keep(y)===z]},
+    '(= z (+ '+select('x','h')+' '+select('y','h')+'))',
+    '(= (- z '+rival('y','h')+') '+rival('x','h')+')'),
+  entry(5,6,'interference',
+    'A signal leaves behind all but an outer layer whose thickness is the absolute pulse. The lost tips never return. An event occurs only when material from precisely two different reaches survives the cut.',
+    'The total surviving mass matters more than the number of contributors.',
+    'Keep the same remaining mass but change how many places produced it. Reverse the pulse alone to test whether the cut remembers its direction.',
+    (x,y,z,h)=>[[x,y,z].filter(k=>A(k)>A(h)).length===2],
+    '(= 2 '+sum(...axis.map(k=>'(> (abs '+k+') (abs h))'))+')',
+    '(= 1 '+sum(...axis.map(k=>'(<= (sq '+k+') (sq h))'))+')'),
+  entry(5,7,'order',
+    'There is no first direction. Each reach gives up its turn when its clockwise successor lies strictly below it. The number of lost turns must equal one plus the signed pulse.',
+    'Only a change of the largest reach can change how many turns are lost.',
+    'Cycle all three readings, then exchange two of them. Arrange three equal readings while keeping the old pulse.',
+    (x,y,z,h)=>[Number(x>y)+Number(y>z)+Number(z>x)===1+h],
+    '(= '+sum(...peaks)+' (+ 1 h))',
+    '(= '+sum(...cycle.map(([a,b])=>'('+ '<= '+a+' '+b+')'))+' (- 2 h))'),
+  entry(5,8,'balance',
+    'The handover at the centre requires more permission than the period on either side. The pulse advances one period and shortens the other by exactly its own amount. A strict advantage over both is required.',
+    'The middle reaches a new event whenever it exceeds the average of its neighbours.',
+    'Move the pulse without changing the total available. Bring the middle exactly level with one neighbour, then decrease only the other.',
+    (x,y,z,h)=>[y>M(x+h,z-h)],
+    '(> y (max (+ x h) (- z h)))',
+    '(and (< h (- y x)) (> h (- z y)))'),
+  entry(5,9,'neighbourhood',
+    'A fragment can issue exactly one challenge for each distinct reach that lies one step from its old address. Duplicate visitors must share a challenge. Only both sides together can sustain the effect.',
+    'Two adjacent visitors always suffice even if they occupy the same side.',
+    'Move two identical visitors to opposite flanks without changing their distance to the pulse. Replace the unused third visitor with one on the pulse.',
+    (x,y,z,h)=>{const p=[x,y,z];return [p.includes(h-1)&&p.includes(h+1)]},
+    all(...['(- h 1)','(+ h 1)'].map(pos=>any(...axis.map(v=>equal2(v,pos))))),
+    any(...cycle.map(([a,b])=>all('(= (gap '+a+' '+b+') 2)','(= (+ '+a+' '+b+') (* 2 h))')))),
+  entry(5,10,'threshold',
+    'The first reach and pulse can displace the second reach without leaving space behind. A third reach is born if the displacement takes the second reach outside the instrument yet it would have remained inside without the pulse. The depth sets the size of that instrument.',
+    'Being outside after displacement always creates a successor.',
+    'Find a position already outside before the pulse. Keep the final sum fixed while transferring one step between a spatial direction and the pulse.',
+    (x,y,z,h)=>[A(x+y)<=A(z)&&A(x+y+h)>A(z)],
+    '(and (<= (abs (+ x y)) (abs z)) (> (abs (+ (+ x y) h)) (abs z)))',
+    '(and (= (abs (+ x y)) (abs z)) (and (nz h) (>= (* h (+ x y)) 0)))'),
+  entry(5,11,'transformation',
+    'Any reach may borrow one direction from the previous step. The pulse is itself the first lender and sets the rate at which all loans are paid. Once all three effective reaches occupy both sides of zero, a gap can acquire its own boundary.',
+    'A zero on one side counts as a contributor.',
+    'Move the final span through zero while the earlier loans oppose one another. Exchange successive lenders without changing the total of the raw spans.',
+    (x,y,z,h)=>{const a=[x+h,y+x*h,z+y*h];return [m(...a)<0&&M(...a)>0]},
+    all('(< '+low+' 0)','(> '+high+' 0)'),
+    any(...track.map((t,i)=>'(< (* '+t+' '+track[(i+1)%3]+') 0)')))
+]
+
+const roots=axis.map(v=>'(nz '+v+')')
+const pairs=cycle.map(([a,b])=>'(= (+ '+a+' '+b+') (* 2 h))')
+const stretch='(* (+ (abs h) 1) z)'
+const claim=(a,b)=>'(and (>= '+a+' 0) (<= '+b+' 0))'
+const turns=['h','x','y','z']
+const departures=turns.map((t,i)=>claim(t,turns[(i+1)%turns.length]))
+const ghost=['(+ x h)','(+ y h)','(+ z h)']
+const deposit=['(abs x)','(abs y)','(abs z)']
+const plan=axis.map((k,i)=>'(+ '+k+' (* h '+axis[(i+1)%3]+'))')
+const feasible=i=>all(...axis.map(k=>'(<= (gap '+i+' '+k+') (+ 1 (abs h)))'))
+latent.push(
+  entry(6,1,'language',
+    'A name belongs to an unordered pair rather than to either endpoint. The pair averaging to the pulse may answer only when it alone has that name. Two matching pairs revoke both claims even if they share one witness.',
+    'A reflected partner is enough, however many pairs carry the same name.',
+    'Let one visitor stand in for two. Then give the three distinct visitors one reflected pair and transfer that pair to a different location.',
+    (x,y,z,h)=>[[x+y,y+z,z+x].filter(n=>n===2*h).length===1],
+    '(= 1 '+sum(...pairs)+')',
+    any(...pairs.map((p,i)=>all(p,'(not '+pairs[(i+1)%3]+')','(not '+pairs[(i+2)%3]+')')))),
+  entry(6,2,'substitution',
+    'A plane and a single directed line can inherit the same name. A plane owns its signed area, and a line paid for by the pulse owns its reach once, or twice while the pulse is active. Both disappear into one when they have equal nonzero names.',
+    'Any two zero footprints also form a single body.',
+    'Vanish one factor of the plane and shorten the line to zero. Double one planar edge and activate the pulse to preserve a nonzero inheritance.',
+    (x,y,z,h)=>[z!==0&&x*y===z*(1+A(h))],
+    all('(nz z)','(= (* x y) '+stretch+')'),
+    all('(nz (* x y))','(= (- (* x y) z) (* z (sq h)))')),
+  entry(6,3,'transformation',
+    'When a reach is born it gives an unsigned square and borrows a signed copy of the pulse. The most valuable resulting parcel represents all the others only if exactly two directions share that greatest value.',
+    'Any two parcels with the same value can claim the whole.',
+    'Let two minor claimants agree, then turn the larger claim into a minor one. Change the pulse to transfer a tie without changing the three nominal reaches.',
+    (x,y,z,h)=>{const a=[x,y,z].map(t=>t*(t+h));return [a.filter(n=>n===M(...a)).length===2]},
+    '(= 2 '+sum(...petal.map(t=>equal2(t,fold('max',petal))))+')',
+    any(...petal.map((v,i)=>all(equal2(v,petal[(i+1)%3]),'(> '+v+' '+petal[(i+2)%3]+')')))),
+  entry(6,4,'neighbourhood',
+    'A body owns every possible common centre. Each direction can lean one unit, or two when the pulse is present. The whole exists in two copies only when exactly two legal centres can serve every direction.',
+    'Two endpoints at the right separation always yield two centres, even outside the instrument.',
+    'Move an otherwise legal group to an outer edge. Change its middle member without moving either extreme, then change only the pulse.',
+    (x,y,z,h)=>[[-2,-1,0,1,2].filter(i=>[x,y,z].every(a=>A(i-a)<=A(h)+1)).length===2],
+    '(= 2 '+sum(...[-2,-1,0,1,2].map(feasible))+')',
+    '(= (- (min 2 (+ (min x (min y z)) '+unit+')) (max -2 (- (max x (max y z)) '+unit+'))) 1)'),
+  entry(6,5,'order',
+    'Every occurrence of the passage from a nonnegative to a nonpositive reading gets a body. Read the pulse and the spans on a closed ring. A shared zero can end one occurrence and begin another. Two such passages release a pair.',
+    'A transition through zero cannot create two neighbours.',
+    'Move a zero between a positive and a negative reading. Cycle the recording without changing any of its adjacencies.',
+    (x,y,z,h)=>{const v=[h,x,y,z];return [v.filter((t,i)=>t>=0&&v[(i+1)%4]<=0).length===2]},
+    '(= 2 '+sum(...departures)+')',
+    '(= 2 '+sum(...turns.map((t,i)=>any('(< '+t+' 0)','(> '+turns[(i+1)%4]+' 0)')))+')'),
+  entry(6,6,'invariance',
+    'An event recognises a direction by its distance from its successor. At birth a pulse remakes the three marks by adding signed copies of their successors simultaneously. If the gap from the first to the second is preserved but the next gap changes, one identity has moved to a new skin.',
+    'If the first gap survives, every gap has survived.',
+    'Set the second and third reaches equal to preserve the first gap. Then let the first gap reverse sign instead. Try the same arrangement with the pulse removed.',
+    (x,y,z,h)=>{const a=x+h*y,b=y+h*z,c=z+h*x;return [A(a-b)===A(x-y)&&A(b-c)!==A(y-z)]},
+    all('(= (gap '+plan[0]+' '+plan[1]+') (gap x y))','(!= (gap '+plan[1]+' '+plan[2]+') (gap y z))'),
+    all('(nz h)',any('(= y z)','(= (* 2 (- x y)) (* h (- z y)))'), '(!= z x)','(!= (* 2 (- y z)) (* h (- x z)))')),
+  entry(6,7,'boundary',
+    'A direction loses its name if it points out of the five-site line after a common pulse. Unmoved names already on the edge still belong. One lost name among three makes a visible survivor.',
+    'Landing exactly on an extreme is the same as losing the name.',
+    'Put one name on each extreme and reverse the pulse. Move the middle name onto an occupied extreme without changing the set of places.',
+    (x,y,z,h)=>[[x,y,z].filter(t=>A(t+h)>2).length===1],
+    '(= 1 '+sum(...ghost.map(e=>'(> (abs '+e+') 2)'))+')',
+    all('(nz h)','(= 1 '+sum(...axis.map(v=>'(= (* '+v+' h) 2)'))+')')),
+  entry(6,8,'balance',
+    'Every mark leaves a number of descendants equal to its distance from zero. The descendants keep their parent’s signed address. They may have one collective name only if it is their exact mean and matches the old pulse. Empty genealogies cannot claim a name.',
+    'Every parent gets an equal vote regardless of how many descendants it leaves.',
+    'Trade a small positive family for a larger one while keeping the ordinary sum fixed. Erase the last pair of opposed families together.',
+    (x,y,z,h)=>{const v=[x,y,z],n=v.reduce((s,t)=>s+A(t),0);return [n>0&&v.reduce((s,t)=>s+t*A(t),0)===h*n]},
+    all('(nz '+sum(...deposit)+')','(= '+sum(...axis.map(t=>'(* '+t+' (abs '+t+'))'))+' (* h '+sum(...deposit)+'))'),
+    all(any(...roots),'(zero '+sum(...axis.map(t=>'(* (- '+t+' h) (abs '+t+'))'))+')')),
+  entry(6,9,'history',
+    'Every reach is offered a companion one pulse away. Choose one of the three offers as the sole living direction. Its original reach and its offered companion must be the two other observed readings, in either order.',
+    'Any pair separated by one pulse is enough.',
+    'Hold a pulse-sized gap and move the third witness between its endpoints. Reverse the pulse without moving the duplicated endpoint.',
+    (x,y,z,h)=>{const a=[x,y,z];return [a.some((n,i)=>{const b=a[(i+1)%3],c=a[(i+2)%3];return b===n&&c===n+h||c===n&&b===n+h})]},
+    any(...axis.map((a,i)=>all(equal2(a,axis[(i+1)%3]),equal2(axis[(i+2)%3],'(+ '+a+' h)')))),
+    any(...cycle.map(([a,b],i)=>all('(zero (- '+a+' '+b+'))','(= h (- '+axis[(i+2)%3]+' '+b+'))')))),
+  entry(6,10,'persistence',
+    'All that survives a meeting is a double of the smaller form, but only equals can meet. Each reach, including the old pulse, starts with one form doubled once per step away from zero. Only a complete succession of fusions can leave a single body.',
+    'Any even quantity will eventually merge into one.',
+    'Build a total of six from two pairs. Replace a pair by one larger form and test whether the same block of eight can arise from a different ancestry.',
+    (x,y,z,h)=>{const n=[x,y,z,h].reduce((s,t)=>s+2**A(t),0);return [n===4||n===8]},
+    any(...[1,2].map(i=>'(= '+sum(...turns.map(t=>'(+ (+ 1 (abs '+t+')) (= (abs '+t+') 2))'))+' (* (+ 2 2) '+i+'))')),
+    any(all(...turns.map(t=>'(zero '+t+')')),all(...turns.map(t=>'(= (abs '+t+') 1)')),
+      all('(= 1 '+sum(...axis.map(t=>'(= (abs '+t+') 2)'))+')','(= 1 '+sum(...turns.map(t=>'(= (abs '+t+') 1)'))+')'))),
+  entry(6,11,'direction',
+    'Three moving declarations may share one identity only if every reach accepts the same correction. Each adds the same signed pulse to its reach, including those that had no reach at all. The corrected values must all lie on a common side of the centre and at least one must move strictly towards it.',
+    'Keeping all signs unchanged is sufficient.',
+    'Move an outer visitor one step towards the centre while another one crosses it. Then reverse the pulse with all visitors on a single side.',
+    (x,y,z,h)=>{const p=[x,y,z].map(v=>v+h);return [(m(...p)>=0||M(...p)<=0)&&[x,y,z].some(t=>A(t+h)<A(t))]},
+    all(any('(>= '+fold('min',ghost)+' 0)','(<= '+fold('max',ghost)+' 0)'),any(...axis.map(v=>'(< (* h '+v+') 0)'))),
+    all(...cycle.map(([a,b])=>'(>= (* (+ '+a+' h) (+ '+b+' h)) 0)'), '(< '+fold('min',axis.map(v=>'(* h '+v+')'))+' 0)'))
+)
