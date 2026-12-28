@@ -792,7 +792,13 @@ export function createScene(canvas, options={}) {
       scale=min(W,H)/1000
       skyKey=skyId
       backdrop??=document.createElement('canvas')
-      backdrop.width=W; backdrop.height=H
+      // Every star lies within 492 units, with beams under 18 units.
+      // On the title dust stops at 485 + 170 for its largest glow.
+      // Keep the same coordinate origin for subpixel coverage and gradient
+      // dithering. Avoid allocating the unused transparent far margins.
+      const radius=(o.hero?660:520)*scale+2
+      backdrop.width=min(W,Math.ceil(W/2+radius))
+      backdrop.height=min(H,Math.ceil(H/2+radius))
       const layer=backdrop.getContext('2d')
       layer.setTransform(scale,0,0,scale,W/2,H/2)
       sky(layer,o.hero,detail)
@@ -804,7 +810,11 @@ export function createScene(canvas, options={}) {
     }
     c.resetTransform()
     c.globalCompositeOperation='copy'
-    c.drawImage(backdrop,0,0)
+    // The 'copy' operation also clears pixels outside the source, so
+    // transparent margins cannot leave trails after panning or zooming.
+    const x=W-backdrop.width, y=H-backdrop.height
+    const width=W-2*x, height=H-2*y
+    c.drawImage(backdrop,x,y,width,height,x,y,width,height)
     c.globalCompositeOperation='source-over'
     c.setTransform(scale,0,0,scale,W/2,H/2)
     c.save()

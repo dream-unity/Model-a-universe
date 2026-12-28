@@ -16,6 +16,6 @@ These are finite, observable criteria for the experiment. They cannot identify i
 
 ## Recorded work
 
-New openings and seals carry `distinctionVersion: 2`. An earlier unversioned seal, including one awaiting its reveal, replays under its original rules. A new seal on that same page uses the current rules. A record cannot revert to earlier criteria after a current entry. Unknown versions do not earn a result. This is local record validation, not authentication of a hand-edited save.
+New openings and seals carry `distinctionVersion: 2`. An earlier unversioned seal, including one awaiting its reveal, replays under its original rules. A new seal on that same page uses the current rules. A record cannot revert to earlier criteria after a current entry. Unknown versions do not earn a result. This local check cannot authenticate a hand-edited save.
 
 Run `node --test test/distinction.test.mjs test/separation.test.mjs test/recording.test.mjs test/campaign.test.mjs` to exercise adversarial pairs, older recordings and the campaign.

@@ -3,6 +3,7 @@ import {separation,noteComparison,explanation} from './separation.mjs'
 import {openEvidence} from './evidence-view.mjs'
 import {openMap} from './map-view.mjs'
 import {openWitness} from './witness-view.mjs'
+import {arm,capture,replay} from './redirect.mjs'
 import {createJournal} from './recovery.mjs'
 import {openStore} from './storage.mjs'
 import {activeLevel} from './progress.mjs'
@@ -32,7 +33,7 @@ let editorState,crossInfo,visit,insight=null
 // Replays use the submitted model and evidence. Notes, transfer work and
 // new experiments always write to the latest editable draft. IndexedDB
 // returns fresh object identities on each save, even for an unchanged verdict.
-let submitted=null
+let submitted=null,redirecting=null
 const displayed=()=>submitted||draft
 const s=()=>editorState
 const review=()=>reviewIndex>=0
@@ -105,7 +106,7 @@ function exhausted(){
 }
 function redraw(){
   stop();visit=(visit||0)+1
-  insight=null;submitted=null
+  insight=null;submitted=null;redirecting=null
   if(sheet.open)close()
   if(!state.session&&!review()){lobby();return}
   trial=review()?state.history[reviewIndex]:state.trial
@@ -123,7 +124,7 @@ function redraw(){
     <section class="bench" aria-label="Investigation"><div id="tabs"></div><div id="work"></div></section>
   </main>`
   stage=createStage($('#instrument'),world,displayed(),prefs,audio,{move,signal:notify,
-    maskChanged:()=>panel(),returned:()=>{if(showResult)feedback()}
+    onResult:()=>!!showResult,maskChanged:()=>panel(),returned:()=>{if(showResult)feedback()}
   })
   if(!trial.draft&&!showResult)save()
   panel(true)
@@ -141,10 +142,24 @@ function panel(reset=false){
   $('#tabs').hidden=!!showResult
   area.innerHTML=showResult?resultPanel(world,displayed(),showResult,
     trial.verdict,mask,!submitted):workspace(world,draft,s(),mask,practice)
+  if(redirecting){
+    area.insertAdjacentHTML('afterbegin',`<div class="summary"><span>Just before the change, move X, Y or Z. Run the intervention to change the opening effect.</span>${btn('cancelRedirect','Stop','compact')}</div>`)
+  }else if(draft.intervention&&!pending(draft)&&(showResult||s().tab===0)){
+    const clip=draft.intervention
+    area.insertAdjacentHTML('afterbegin',`<div class="summary"><span>${esc(clip.mark)} · Saved intervention</span>${btn('replayChange','Before &amp; after','compact')}</div>
+      <details class="fold"><summary>Model at the intervention</summary><p>${esc(clip.question)}</p>
+      <div class="notation">${notation(clip.model).map(r=>`<div class="between"><strong>${esc(r.name)}</strong><span>${esc(r.expression)}</span></div>`).join('')}</div>
+      ${btn('compareChange','Run this model against the change','secondary full')}</details>`)
+  }
   for(const el of $$('details.fold',area))if(folds.includes(el.querySelector('summary')?.textContent))el.open=true
   area.scrollTop=reset?0:top
 }
+function cancelRedirect(){
+  if(!redirecting)return
+  redirecting=null;stage.reset();stage.refresh(draft)
+}
 function goTab(n){
+  if(n!==0)cancelRedirect()
   if(stage.hasPair())stage.action(['exitPair'])
   if(pending(draft)&&n!==1){notify('Reveal your sealed test first.');return}
   s().tab=n;draft.tab=n
@@ -210,6 +225,8 @@ async function submit(){
   }
 }
 function toPractice(action){
+  const success=action==='redirect'&&showResult.result===1&&!pending(draft)
+  redirecting=success?arm(displayed()):null
   submitted=null;insight=null
   showResult=null;practice=true;stage.reset()
   $('.statusline').outerHTML=bar()
@@ -219,9 +236,11 @@ function toPractice(action){
     return
   }
   if(action==='redirect')draft.v=world.opening.slice()
-  stage.refresh(draft,true)
+  if(redirecting)stage.hold(draft)
+  else stage.refresh(draft,true)
   goTab(action==='redirect'?0:2)
-  if(action==='redirect')notify('The first moment is restored. Move the focus, then run the event to redirect it.')
+  if(redirecting)notify('Paused just before the event. Change a placement. There is no time limit.')
+  else if(action==='redirect')notify('The first moment is restored. Move the focus, then run the event to redirect it.')
 }
 function tryModel(){
   const calculated=compile(program(),world).run(draft.v)
@@ -304,7 +323,7 @@ async function handle(parts,target){
     }
     case 'evidence':stage.pause();openEvidence(world,displayed(),stage.masking());break
     case 'listenBack':{
-      close()
+      close();cancelRedirect();panel()
       const d=displayed(),e=d.events[+a]
       stage.compare(e.v,e.outcome,compile(d.model,world).run(e.v))
       $('#space').focus()
@@ -348,17 +367,43 @@ async function handle(parts,target){
     }
     case 'continue':if(review()){await ledger;reviewIndex=-1;redraw()}else await changeSession({type:'next'});break
     case 'tab':goTab(+a);break
-    case 'reset':stage.reset();move(world.opening);stage.start(true);break
+    case 'reset':
+      stage.reset();move(world.opening)
+      if(redirecting)stage.hold(draft)
+      else stage.start(true)
+      break
+    case 'cancelRedirect':cancelRedirect();panel();break
+    case 'replayChange':case 'compareChange':{
+      const pair=replay(world,draft)
+      if(!pair){notify('This recording needs the original events.');break}
+      const {before,after,first,last}=pair
+      if(cmd==='replayChange')stage.compare(before,first,last,after)
+      else stage.compare(after,last,compile(draft.intervention.model,world).run(after))
+      $('#space').focus()
+      break
+    }
     case 'sample':{
-      if(!view(world,draft)){
-        observe(world,draft)
-        if(!await save())break
+      const unseen=!view(world,draft)
+      if(unseen)observe(world,draft)
+      if(redirecting){
+        const clip=capture(world,draft,redirecting)
+        if(clip){
+          draft.intervention=clip
+          redirecting=null
+          if(!await save())break
+          panel(true)
+          stage.compare(clip.before,view(world,draft,clip.before),view(world,draft,clip.after),clip.after)
+          notify('The opening changed. Both events and your model are in the fieldbook.')
+          break
+        }
+        notify('The opening effect stayed the same. Try another placement.')
       }
+      if(unseen&&!await save())break
       stage.refresh(draft,true);panel()
       break
     }
     case 'record':case 'recall':{
-      stage.reset()
+      cancelRedirect();stage.reset()
       const p=cmd==='recall'?draft.pins[+a]:null
       draft.v=draft.events[p?.event??+a].v.slice()
       save();stage.refresh(draft,!p);if(p)stage.seek(p.phase)

@@ -7,13 +7,16 @@ import {createScene} from '../src/scene.mjs'
 function instrument(t){
   const empty=()=>{}
   const gradient=()=>({addColorStop:empty})
-  let paints=0,skies=0,now=1,resize,frame
+  let paints=0,skies=0,now=1,resize,frame,transfer
   const pen={
     arc:empty,beginPath:empty,bezierCurveTo:empty,closePath:empty,ellipse:empty,
     createLinearGradient:gradient,createRadialGradient:gradient,fill:empty,
     fillRect:empty,fillText:empty,lineTo:empty,moveTo:empty,resetTransform:empty,
     restore:empty,rotate:empty,save:empty,setLineDash:empty,setTransform:empty,
-    stroke:empty,translate:empty,drawImage(){paints++}
+    stroke:empty,translate:empty,drawImage(layer,...rect){
+      paints++
+      transfer=[layer.width,layer.height,...rect]
+    }
   }
   const canvas={clientWidth:1920,clientHeight:1080,getContext:()=>pen,
     addEventListener:empty,removeEventListener:empty}
@@ -28,7 +31,7 @@ function instrument(t){
     Object.defineProperty(globalThis,key,{value,configurable:true})
     t.after(()=>original?Object.defineProperty(globalThis,key,original):delete globalThis[key])
   }
-  return {canvas,paints:()=>paints,skies:()=>skies,advance:dt=>now+=dt,
+  return {canvas,transfer:()=>transfer,paints:()=>paints,skies:()=>skies,advance:dt=>now+=dt,
     resize:()=>resize(),tick:dt=>frame(now+=dt)}
 }
 
@@ -70,5 +73,22 @@ test('the initial size notification shares a title frame and real resizes still 
   f.resize()
   scene.draw(0)
   assert.equal(f.paints(),4)
+  scene.destroy()
+})
+
+test('the sky omits only transparent margins at native resolution in both orientations',t=>{
+  const f=instrument(t)
+  const scene=createScene(f.canvas,{quality:'max',hero:true,motion:false})
+  assert.deepEqual([f.canvas.width,f.canvas.height],[3840,2160])
+  assert.deepEqual(f.transfer(),[3348,2160,492,0,2856,2160,492,0,2856,2160])
+  scene.set({hero:false})
+  assert.deepEqual(f.transfer(),[3046,2160,794,0,2252,2160,794,0,2252,2160])
+  scene.set({contrast:true,kind:2})
+  assert.equal(f.skies(),2)
+  f.canvas.clientWidth=1080
+  f.canvas.clientHeight=1920
+  f.resize()
+  assert.deepEqual([f.canvas.width,f.canvas.height],[2160,3840])
+  assert.deepEqual(f.transfer(),[2160,3046,0,794,2160,2252,0,794,2160,2252])
   scene.destroy()
 })
