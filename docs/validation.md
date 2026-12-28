@@ -1,6 +1,6 @@
-# Evidence for local review
+# Original validation run
 
-The deliverable is the [offline game](../Model-a-Universe.html) and its [source](../src). The public website remains on its previous release. This report describes automated evidence. No participant study was performed.
+The deliverable is the [offline game](../Model-a-Universe.html) and its [source](../src). These measurements precede the authorised public preview. See the [follow-up results](follow-up.md) and [section audit](coverage.md) for the later changes. This report describes automated evidence. No participant study was performed.
 
 ## What the build contains
 
@@ -96,4 +96,4 @@ Human-tested investigations total **zero**. The editor demonstrations are script
 
 An unaided session should establish whether the opening mystery and first meaningful action can be found in a minute without imposing a time limit. After the trial, ask which experiment changed the player's model, what new distinction they created and what it let them cause. Compare unaided discovery, revisions and transfer at adjacent levels while recording sensory difficulty separately. No IQ or general cognitive improvement is inferred.
 
-The recorded runs used Chromium on a shared Linux host. Physical phones, Android tablets, iOS Safari, Firefox, screen readers, real speaker timing, GPU memory and sustained 60 FPS across hardware remain unverified. The [timings](performance.md) separate measurements from targets. This is a local review build. Publication requires a separate instruction.
+The recorded runs used Chromium on a shared Linux host. Physical phones, Android tablets, iOS Safari, Firefox, screen readers, real speaker timing, GPU memory and sustained 60 FPS across hardware remain unverified. The [timings](performance.md) separate measurements from targets. The [public preview](https://www.philosophyofintelligence.life/model-a-universe/) was subsequently authorised and verified.

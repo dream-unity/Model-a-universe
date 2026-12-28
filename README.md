@@ -16,7 +16,7 @@ With Node.js 20 or newer in a checkout, run `npm start` and open [the local game
 4. **Model** lets you reuse a reading, combine ideas or build from scratch. Inspect each step and replay past experiments. **Test** asks for two forecasts and a separate intervention. Nothing is scored until you confirm a complete submission.
 5. Inspect the first difference, try a revision, or explore an invariant after a pass. After a match, **Intervene** pauses the opening before the effect. Change the focus, run it and replay **Before & after** from the saved record. **Fieldbook** keeps recordings, notes and earned results in the current browser. A return through review is always practice.
 
-The settings include an equivalent visual trace for sound, reduced motion, contrast, volume and maximum quality. Camera actions are passive. Time and speed do not affect credit.
+When drawing is slow, the animated title can settle on a still. Experiments keep their own event clock. The settings include an equivalent visual trace for sound, reduced motion, contrast, volume and maximum quality. Camera actions are passive. Time and speed do not affect credit.
 
 ## Development
 
@@ -56,7 +56,8 @@ Current worlds have a finite preparation and settling horizon. Each model is che
 
 **Development material contains solutions.** The local game server intentionally excludes these files.
 
-- [Validation results and remaining checks](docs/validation.md), [browser timings](docs/performance.md) and [measurements per investigation](docs/frames.csv)
+- [Section-by-section coverage](docs/coverage.md), [follow-up measurements](docs/follow-up.md) and [human playtest protocol](docs/playtesting.md)
+- [Original validation results and remaining checks](docs/validation.md), [browser timings](docs/performance.md) and [measurements per investigation](docs/frames.csv)
 - [Authoring guide](docs/authoring.md) and [the exact assessment contract](docs/fairness.md)
 - [Browser investigation](docs/browser-investigation.json) captured across a reload before the outcome
 - [Originality register](docs/register.md) and [recorded investigation](docs/investigation.json)
