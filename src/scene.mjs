@@ -225,11 +225,13 @@ function wires(c,s,side,opacity=1,width=1) {
   c.strokeStyle=inks(c,colour)
   c.lineWidth=.94*width
   for (let i=0;i<m;i++) {
-    const f=i/(m-1)
     if(i%3===0)c.beginPath()
     drawLine(c,q,i*n*3,3,n,side)
-    c.globalAlpha=clamp(alpha*(i===0||i===m-1?.94:.36+.27*sq(cos(PI*f))))
-    if(i%3===2||i===m-1)c.stroke()
+    if(i%3===2||i===m-1){
+      const f=i/(m-1)
+      c.globalAlpha=clamp(alpha*(i===0||i===m-1?.94:.36+.27*sq(cos(PI*f))))
+      c.stroke()
+    }
   }
   c.globalAlpha=clamp(alpha*.56)
   c.lineWidth=.72*width
@@ -704,8 +706,8 @@ function observation(c,o,material,cam) {
 export function createScene(canvas, options={}) {
   const c=canvas.getContext('2d',{alpha:true})
   const o={...defaults,...options}
-  let raf=0, dead=false, backdrop=null, construction=null, key='', stamp=''
-  let scale=1, level=1
+  let raf=0, dead=false, backdrop=null, construction=null, stamp=''
+  let skyKey='', meshKey='', scale=1, level=1
   const origin=performance.now()
   let previous=0, samples=0, cost=0, recovery=0, step=0
   const steps=[1200,1620,2160,Infinity]
@@ -760,7 +762,11 @@ export function createScene(canvas, options={}) {
     const limit=o.hero&&o.motion&&o.quality!=='max'?min(steps[step],cap(tier)):cap(tier)
     const ratio=min(dpr,8192/max(w,h),sqrt(16777216/(w*h)),limit/min(w,h))
     const W=Math.round(w*ratio), H=Math.round(h*ratio)
-    const signature=[W,H,detail,o.hero,o.kind,o.contrast,o.soundOnly].join(',')
+    // Geometry is independent of both pixel density and palette. The sky
+    // depends on raster size but not the selected material, view or contrast.
+    const skyId=[W,H,detail,o.hero].join(',')
+    const meshId=[detail,o.hero,o.kind,o.soundOnly].join(',')
+    const signature=[skyId,meshId,o.contrast].join(',')
     if(!o.hero){
       const t=o.progress??1
       const active=o.result!=null||o.guard!=null
@@ -768,20 +774,32 @@ export function createScene(canvas, options={}) {
       const frame=o.soundOnly?[signature,w,h,o.yaw,o.pitch]:
         [signature,w,h,o.yaw,o.pitch,o.zoom,o.section,o.point,o.prior,o.result,o.guard,moment]
       const id=frame.join('|')
+      // A replay can spend many ticks on the same still. Never credit
+      // skipped frames as successful renders in the adaptive budget.
+      if(id===stamp){
+        previous=0
+        return
+      }
+      stamp=id
+    } else {
+      const id=signature+'|'+now
       if(id===stamp)return
       stamp=id
-    } else stamp=''
-    if (key!==signature) {
+    }
+    if (skyKey!==skyId) {
       if (canvas.width!==W)canvas.width=W
       if (canvas.height!==H)canvas.height=H
       scale=min(W,H)/1000
-      key=signature
+      skyKey=skyId
       backdrop??=document.createElement('canvas')
       backdrop.width=W; backdrop.height=H
       const layer=backdrop.getContext('2d')
       layer.setTransform(scale,0,0,scale,W/2,H/2)
       sky(layer,o.hero,detail)
       if(o.hero)engraving(layer,detail)
+    }
+    if(meshKey!==meshId){
+      meshKey=meshId
       construction=o.hero?silk(detail):o.soundOnly?receiver(o.kind,detail):makeMaterial(o.kind,detail)
     }
     c.resetTransform()
@@ -810,10 +828,14 @@ export function createScene(canvas, options={}) {
     paint(elapsed)
     if(o.hero&&o.motion&&!raf)raf=requestAnimationFrame(tick)
   }
-  const monitor=new ResizeObserver(refresh)
+  // ResizeObserver initially reports the same rectangle just painted by
+  // refresh(). Avoid submitting a second full title raster on that callback.
+  const monitor=new ResizeObserver(()=>{
+    if(!o.hero||!o.motion||!raf)refresh()
+  })
   monitor.observe(canvas)
   function restore(){
-    key=stamp=''
+    skyKey=stamp=''
     backdrop=null
     refresh()
   }
@@ -829,6 +851,7 @@ export function createScene(canvas, options={}) {
         previous=samples=cost=recovery=step=0
       }
       if (!o.hero && patch.progress!=null && patch.progress!==o.progress)budget(performance.now())
+      else if(!o.hero)previous=0
       Object.assign(o,patch)
       refresh()
     },

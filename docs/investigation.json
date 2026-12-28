@@ -205,6 +205,7 @@
     "events": [
       {
         "kind": "opening",
+        "distinctionVersion": 2,
         "at": 100,
         "v": [
           1,
@@ -219,6 +220,7 @@
       },
       {
         "kind": "seal",
+        "distinctionVersion": 2,
         "at": 101,
         "mark": "ϕ",
         "question": "When will my mark stop recurring?",

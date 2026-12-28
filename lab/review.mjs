@@ -1,3 +1,4 @@
+import {experiments} from './experiments.mjs'
 import {omissions} from './omissions.mjs'
 // This module runs in the offline workshop only. It builds both editor
 // constructions from blank graphs and treats the frozen event log as untrusted.
@@ -87,6 +88,7 @@ export function review(w){
   const second=fresh.find(v=>run(v).result===1&&distance(w.opening,v)>=2)
   assert.ok(second)
   const forbidden=fresh.find(v=>run(v).result===0)
+  const omittedInputs=omissions(w)
   const depth=w.training[2].map(v=>({...measured(w,v),sensors:trace(w,v)}))
   return {
     id:w.id,version:w.version,level:w.level,creativeDemand:w.demand,inputs:w.history?'XYZH':'XYZ',channels:w.sense,
@@ -94,7 +96,7 @@ export function review(w){
     cases:points.length,learningCases:fresh.length,opening:measured(w,w.opening),
     consequences:[measured(w,w.opening),measured(w,second)],
     impossibility:{v:forbidden,forbiddenResult:1,actual:run(forbidden).result},
-    alternatives,omittedInputs:omissions(w),training:w.training,depth,
+    alternatives,omittedInputs,experiments:experiments(w,omittedInputs),training:w.training,depth,
     constructions:constructions.map(({signature,...fields})=>fields),
     forecast:w.forecast.map(v=>measured(w,v)),hiddenPairs:w.withheld,
     requirement:w.goal,protection:w.shield?'Rim sealed at each settled state, including any intermediate point':'None',

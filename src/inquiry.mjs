@@ -1,7 +1,9 @@
 import {related} from './comparisons.mjs'
+import {distinctionProblem} from './distinction.mjs'
 import {compile,blank} from './model.mjs'
 import {twoMoves,domain,simulate,legal,same,distance,isReserved,key,shifted} from './physics.mjs'
 
+const distinctionVersion=2
 export const demands=[
   '',
   'Find a placement where the first effect disappears.',
@@ -18,7 +20,7 @@ export const demands=[
 export function fresh(w,at=Date.now()){
   const v=w.opening.slice()
   return {worldId:w.id,version:w.version,v,mark:'',question:'',pins:[],readings:[blank(),blank()],
-    model:blank(),events:[{kind:'opening',at,v:v.slice(),outcome:simulate(w,v)}],decision:null,
+    model:blank(),events:[{kind:'opening',distinctionVersion,at,v:v.slice(),outcome:simulate(w,v)}],decision:null,
     via:null,predictions:Array.from({length:twoMoves(w.goal)?5:4},()=>({result:null,guard:null})),plan:null,
     notes:'',help:[],revisions:[],transfer:null}
 }
@@ -76,7 +78,9 @@ const seen=(list,v)=>list.some(e=>e.outcome&&same(e.v,v))
 const validPins=(log,pins)=>Array.isArray(pins)&&pins.length===2&&
   pins.every(p=>Number.isInteger(p.event)&&log[p.event]?.outcome&&bit(p.phase))&&
   (pins[0].event!==pins[1].event||pins[0].phase!==pins[1].phase)
-function informative(w,a,b) {
+// Earlier saves have no distinction version. Keep their original acceptance
+// criteria, including pending experiments that have yet to be revealed.
+function legacyInformative(w,a,b) {
   if(!a.sources.length||!b.sources.length||a.structure===b.structure)return false
   const varied=[false,false]
   const outputs=[[],[]]
@@ -118,6 +122,9 @@ function informative(w,a,b) {
 }
 // A reading is a construction, not a field where a player can type its answer.
 export function contrast(w,d) {
+  return checkContrast(w,d,distinctionVersion)
+}
+function checkContrast(w,d,version) {
   if(!ink(d.mark)||!ink(d.question)||!validPins(d.events,d.pins))
     return {reason:'Pin two moments, name your mark and choose a question.'}
   if(!legal(w,d.v)||isReserved(w,d.v))return {reason:'Choose an unreserved test position.'}
@@ -129,7 +136,9 @@ export function contrast(w,d) {
   const predictions=models.map(c=>c.run(d.v).result)
   if(!predictions.every(bit))return {reason:'Each reading must predict 0 or 1 here. Try a comparison.'}
   if(predictions[0]===predictions[1])return {reason:'Both readings predict the same event here. Find a different experiment.'}
-  if(!informative(w,...models))return {reason:'Change which relationship matters. Try a test that goes beyond a name change, a constant, a shifted threshold or a single exception.'}
+  const reason=version===distinctionVersion?distinctionProblem(w,d.readings,models):
+    legacyInformative(w,...models)?'':'This record does not show a repeatable distinction.'
+  if(reason)return {reason}
   if(controlled(w)){
     // Never consult the future. Keep every adjacent recording explained by
     // both ideas, so a test next to multiple edges can use any of them.
@@ -146,7 +155,7 @@ export function seal(w,d,at=Date.now()){
   const check=contrast(w,d)
   if(check.reason)throw Error(check.reason)
   const {mark,question,pins,v,readings}=d
-  d.events.push(structuredClone({kind:'seal',at,mark,question,pins,v,readings,...check}))
+  d.events.push(structuredClone({kind:'seal',distinctionVersion,at,mark,question,pins,v,readings,...check}))
   d.decision=null
 }
 function changedControl(log,lock,outcome){
@@ -171,14 +180,20 @@ export function decide(d,action,at=Date.now()){
 export function replayEvidence(w,d) {
   if(d.worldId!==w.id||d.version!==w.version||!Array.isArray(d.events)||!d.events.length||d.events.length>domain(w).length*2)return false
   const log=[]
-  let time=-Infinity
+  let time=-Infinity,modern=false
   for(const [i,e] of d.events.entries()){
     if(!Number.isFinite(e.at)||e.at<time||!legal(w,e.v)||isReserved(w,e.v))return false
     time=e.at
     if(i===0&&(e.kind!=='opening'||!same(e.v,w.opening)))return false
     if(log.at(-1)?.kind==='seal'&&e.kind!=='reveal')return false
+    if(e.kind==='opening'||e.kind==='seal'){
+      // An existing investigation may be continued under newer rules. Once
+      // a current entry appears, no later seal can drop back to the old rules.
+      if(e.distinctionVersion===distinctionVersion)modern=true
+      else if(modern||e.distinctionVersion!==undefined)return false
+    }
     if(e.kind==='seal'){
-      const check=contrast(w,{...e,events:log})
+      const check=checkContrast(w,{...e,events:log},e.distinctionVersion)
       if(check.reason||!same(e.predictions,check.predictions)||e.outcome)return false
       if(controlled(w)&&(!Array.isArray(e.controls)||!same(e.controls,check.controls)))return false
     } else {
