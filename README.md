@@ -1,6 +1,8 @@
 # Model a Universe
 
-A local, single-player investigation game within **Emergent Mathematics**. Study an unfamiliar spatial event, give it a mark, construct two readings and run an experiment that distinguishes them. Then build a model capable of causing an event you have never seen.
+[Play Model a Universe](https://www.philosophyofintelligence.life/model-a-universe/)
+
+A single-player investigation game within **Emergent Mathematics**. Study an unfamiliar spatial event, give it a mark, construct two readings and run an experiment that distinguishes them. Then build a model capable of causing an event you have never seen.
 
 ## Play locally
 
@@ -43,7 +45,7 @@ Set `MAU_BROWSER` to the path of a Chromium executable for browser tests. Set `M
 
 ## Scope and evidence
 
-This is a development build for local review. The public site tracks a separate branch. No game deployment is part of this change.
+The public preview uses the self-contained build. The `web-release` branch contains that file as `index.html`. The main site pins the branch’s release commit at `model-a-universe`. Source, authoring material and solutions stay outside the published directory. When updating the game, verify the build, publish the identical file on that branch, then update only that link in the site repository. Restoring its previous commit restores the earlier build.
 
 The catalogue has eleven finite investigations per level, shared across adaptive and fixed play. A world seen once stays in the current profile’s history across sessions. Recognition, skips and review do not replenish a queue. If a level runs out, the game preserves its state and offers review. There is no account service or cross-device synchronisation. Clearing local browser data can remove progress.
 
