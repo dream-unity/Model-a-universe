@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Model a Universe · Development instruments</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f7d6a2;--ink:#edf3ef;--soft:#b8c9c9;--teal:#96dece;--line:#28484a}
+body{background:#051518;color:var(--ink);font:1rem/1.55 system-ui,sans-serif;margin:0}
+main{width:min(1180px,94%);margin:2rem auto 4rem}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.1;margin:.55em 0}
+h1{font-size:clamp(2rem,4vw,3.5rem)}h2{font-size:1.7rem;color:var(--gold)}
+p,small{color:var(--soft)}small{font-size:.85rem}strong{color:var(--ink)}
+header>span{font-size:.78rem;text-transform:uppercase;letter-spacing:.17em;color:var(--teal)}
+nav,.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+nav{margin:1.3rem 0}nav button{flex:1}
+button,select,input,textarea{font:inherit;color:inherit;min-height:44px;border:1px solid #406063;background:#0d292d;border-radius:7px;padding:.42rem .75rem;max-width:100%}
+button,select{cursor:pointer}button:hover,summary:hover{color:var(--gold)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true],.apply{background:var(--gold);color:#0b2528;border-color:var(--gold)}
+label{display:inline-flex;align-items:center;gap:.45rem;max-width:100%;flex-wrap:wrap}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.columns>*{min-width:0}svg,canvas{max-width:100%;display:block;margin:auto}
+#instrument,#comparison{padding:clamp(.75rem,2vw,1.6rem);background:#081e22;border:1px solid var(--line);border-radius:15px;margin:1rem 0;overflow-wrap:anywhere}
+#instrument :first-child{margin-top:0}
+details{margin:.9rem 0;border-top:1px solid var(--line);padding-top:.5rem}summary{cursor:pointer;color:var(--gold);padding:.5rem 0}
+#comparison>summary{font:1.55rem Georgia,serif}#comparison .row{margin:.7rem 0}
+#comparison input{font-family:monospace;min-width:0;flex:1}
+#report{color:var(--teal);white-space:pre-line;padding:.7rem 0}
+#graphs select{padding:.34rem;max-width:100%}#graphs .row>*{min-width:0;flex:1}
+#graphs .row>span{flex:0 0 2rem;color:var(--teal)}
+#graphs .row{border-top:1px solid var(--line);padding-top:.45rem}
+@media(max-width:760px){.columns{grid-template-columns:minmax(0,1fr)}nav button{flex:1 0 40%}#graphs .row{display:grid;grid-template-columns:2.5rem repeat(2,minmax(0,1fr))}#graphs .row>:nth-child(4){grid-column:2}#comparison input{flex-basis:100%}}
+</style></head>
+<body><main>
+<header><span>Emergent Mathematics · Private development session</span>
+<h1>Six reference experiments</h1>
+<p>These instruments contain worked solutions. They run locally, outside the scored game. Changes last until you reset or switch experiments.</p></header>
+<nav aria-label="Development instruments"></nav>
+<section id="instrument" aria-label="Reference simulation"></section>
+<details id="comparison"><summary>Test two readings</summary>
+<p>Start from the same observation. Edit either reading or the proposed experiment, then seal both forecasts before revealing the observation. Each step uses the game’s model editor operations.</p>
+<div id="prompt"></div>
+<div class="columns" id="graphs"></div>
+<div class="row"><label for="probe">Changed setup</label><input id="probe" maxlength="1200" autocomplete="off" spellcheck="false"></div>
+<div class="row"><button class="apply" id="seal">Seal both forecasts</button><button id="reveal" disabled>Reveal observation</button><button id="again">Restore examples</button></div>
+<div role="status" id="report"></div>
+</details>
+</main>
+<script type="module" src="/lab/workshop.mjs"></script></body></html>

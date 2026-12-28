@@ -18,6 +18,14 @@ console.log(records.map(frame => frame.sound))
 // ['cccc', 'rrcc', 'crcc', 'cccc', 'cccr']
 ```
 
+## Interactive inspection
+
+Use `npm run fixtures` and open [the local development instruments](http://127.0.0.1:4174/). The six reference simulations use a separate loopback server. They have no access to the public fieldbook and never earn a result. Switching instruments clears the working branch. The player server and standalone build exclude the workshop.
+
+Each instrument has controls for the experiment in the brief. **Test two readings** opens a separate development comparison. Edit a step, select a different input or change the proposed setup, then seal both predictions. A common opening and a separating change are required. The two constructions are frozen before revealing the changed outcome. **Restore examples** resets the editable comparison. The [stage definitions and limits](fixture-readings.md) describe where the host supplies memory, sequencing or repeated evaluation. The exact reference observations come from the simulations.
+
+Use `MAU_BROWSER=/path/to/chromium npm run test:fixtures` for the browser check. It covers the protected pearl plan, rotated room creation and prevention, empty garden memory, reflected voices, exact weights and the depth change, and grouping and repairing the chambers. Both browser sizes use scripted input. A trace showing the right result leaves the separate question of listening by ear open.
+
 ## Instruments and evidence
 
 | Machine | Set-up and actions | Independent check |

@@ -1,0 +1,860 @@
+{
+  "browser": "143.0.7499.0",
+  "started": "2026-12-28T08:53:28.901Z",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "quality": "auto",
+      "slow": false,
+      "cold": {
+        "firstContent": 492,
+        "lobby": 1566,
+        "loaded": 688.1,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          1229,
+          974
+        ],
+        "raster": [
+          1229,
+          974
+        ],
+        "fps": 57.6,
+        "movingFps": null,
+        "frameMs": {
+          "n": 144,
+          "mean": 17.4,
+          "median": 16.6,
+          "p99": 61.2,
+          "worstPercentMean": 73.5,
+          "max": 85.9
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 5.4,
+        "paints": 0,
+        "lastPaintAgeMs": 4817
+      },
+      "opening": {
+        "initial": [
+          1263,
+          809
+        ],
+        "raster": [
+          1263,
+          809
+        ],
+        "fps": 30.7,
+        "movingFps": 19.6,
+        "frameMs": {
+          "n": 100,
+          "mean": 32.5,
+          "median": 18.7,
+          "p99": 172,
+          "worstPercentMean": 217.7,
+          "max": 217.7
+        },
+        "triggerToFirstObservedFrameMs": 1045,
+        "heapMiB": 3.7
+      },
+      "decisive": {
+        "initial": [
+          1263,
+          809
+        ],
+        "raster": [
+          1263,
+          809
+        ],
+        "fps": 39.3,
+        "movingFps": 29.6,
+        "frameMs": {
+          "n": 128,
+          "mean": 25.5,
+          "median": 20.3,
+          "p99": 70.2,
+          "worstPercentMean": 77.8,
+          "max": 85.5
+        },
+        "triggerToFirstObservedFrameMs": 281.3,
+        "heapMiB": 3.8
+      },
+      "result": {
+        "initial": [
+          632,
+          863
+        ],
+        "raster": [
+          632,
+          863
+        ],
+        "fps": 26.3,
+        "movingFps": 24.3,
+        "frameMs": {
+          "n": 73,
+          "mean": 38.1,
+          "median": 27.9,
+          "p99": 340.6,
+          "worstPercentMean": 340.6,
+          "max": 340.6
+        },
+        "triggerToFirstObservedFrameMs": 1090.8,
+        "heapMiB": 4.4
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 10.1,
+        "median": 8,
+        "p99": 58.5,
+        "worstPercentMean": 58.5,
+        "max": 58.5
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 112.2,
+        "median": 50.8,
+        "p99": 1100.2,
+        "worstPercentMean": 1100.2,
+        "max": 1100.2
+      },
+      "clockOffset": 14.8
+    },
+    {
+      "name": "desktop-max",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "quality": "max",
+      "slow": false,
+      "cold": {
+        "firstContent": 216,
+        "lobby": 878.6,
+        "loaded": 519,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          1229,
+          974
+        ],
+        "raster": [
+          1229,
+          974
+        ],
+        "fps": 39.5,
+        "movingFps": null,
+        "frameMs": {
+          "n": 107,
+          "mean": 25.3,
+          "median": 16.6,
+          "p99": 159.6,
+          "worstPercentMean": 453.6,
+          "max": 747.5
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 5.1,
+        "paints": 1,
+        "lastPaintAgeMs": 2764
+      },
+      "opening": {
+        "initial": [
+          1263,
+          809
+        ],
+        "raster": [
+          1263,
+          809
+        ],
+        "fps": 28.1,
+        "movingFps": 15.1,
+        "frameMs": {
+          "n": 91,
+          "mean": 35.6,
+          "median": 18.1,
+          "p99": 173.1,
+          "worstPercentMean": 173.1,
+          "max": 173.1
+        },
+        "triggerToFirstObservedFrameMs": 684.1,
+        "heapMiB": 4
+      },
+      "decisive": {
+        "initial": [
+          1263,
+          809
+        ],
+        "raster": [
+          1263,
+          809
+        ],
+        "fps": 24.7,
+        "movingFps": 12.6,
+        "frameMs": {
+          "n": 80,
+          "mean": 40.6,
+          "median": 18.2,
+          "p99": 221.5,
+          "worstPercentMean": 221.5,
+          "max": 221.5
+        },
+        "triggerToFirstObservedFrameMs": 250.2,
+        "heapMiB": 5.6
+      },
+      "result": {
+        "initial": [
+          632,
+          863
+        ],
+        "raster": [
+          632,
+          863
+        ],
+        "fps": 28.9,
+        "movingFps": 15.5,
+        "frameMs": {
+          "n": 94,
+          "mean": 34.6,
+          "median": 18,
+          "p99": 137.3,
+          "worstPercentMean": 137.3,
+          "max": 137.3
+        },
+        "triggerToFirstObservedFrameMs": 1145.9,
+        "heapMiB": 4.5
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 10.8,
+        "median": 8,
+        "p99": 29.9,
+        "worstPercentMean": 29.9,
+        "max": 29.9
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 122.1,
+        "median": 60.3,
+        "p99": 964.2,
+        "worstPercentMean": 964.2,
+        "max": 964.2
+      },
+      "clockOffset": 75.8
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "quality": "auto",
+      "slow": false,
+      "cold": {
+        "firstContent": 348,
+        "lobby": 1645.8,
+        "loaded": 881.2,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          1170,
+          1014
+        ],
+        "raster": [
+          1170,
+          1014
+        ],
+        "fps": 52.3,
+        "movingFps": null,
+        "frameMs": {
+          "n": 168,
+          "mean": 19.1,
+          "median": 16.7,
+          "p99": 78.6,
+          "worstPercentMean": 101.8,
+          "max": 124.9
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 4.6,
+        "paints": 0,
+        "lastPaintAgeMs": 5777
+      },
+      "opening": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 32.5,
+        "movingFps": 18.2,
+        "frameMs": {
+          "n": 106,
+          "mean": 30.8,
+          "median": 18.2,
+          "p99": 149,
+          "worstPercentMean": 192.3,
+          "max": 235.6
+        },
+        "triggerToFirstObservedFrameMs": 531.1,
+        "heapMiB": 4.1
+      },
+      "decisive": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 39.4,
+        "movingFps": 33.1,
+        "frameMs": {
+          "n": 129,
+          "mean": 25.4,
+          "median": 19.2,
+          "p99": 96.7,
+          "worstPercentMean": 117.8,
+          "max": 138.8
+        },
+        "triggerToFirstObservedFrameMs": 115.3,
+        "heapMiB": 4.3
+      },
+      "result": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 23.1,
+        "movingFps": 14.6,
+        "frameMs": {
+          "n": 75,
+          "mean": 43.3,
+          "median": 20.7,
+          "p99": 257.3,
+          "worstPercentMean": 257.3,
+          "max": 257.3
+        },
+        "triggerToFirstObservedFrameMs": 1093.9,
+        "heapMiB": 5.7
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 49.6,
+        "median": 13.7,
+        "p99": 339.7,
+        "worstPercentMean": 339.7,
+        "max": 339.7
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 99.3,
+        "median": 61.8,
+        "p99": 396.7,
+        "worstPercentMean": 396.7,
+        "max": 396.7
+      },
+      "clockOffset": 26.5
+    },
+    {
+      "name": "phone-max",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "quality": "max",
+      "slow": false,
+      "cold": {
+        "firstContent": 244,
+        "lobby": 1011.1,
+        "loaded": 485.5,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          1170,
+          1014
+        ],
+        "raster": [
+          1170,
+          1014
+        ],
+        "fps": 58.5,
+        "movingFps": null,
+        "frameMs": {
+          "n": 187,
+          "mean": 17.1,
+          "median": 16.6,
+          "p99": 61.6,
+          "worstPercentMean": 61.9,
+          "max": 62.1
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 4.1,
+        "paints": 0,
+        "lastPaintAgeMs": 3514
+      },
+      "opening": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 29.5,
+        "movingFps": 18,
+        "frameMs": {
+          "n": 96,
+          "mean": 33.9,
+          "median": 20.2,
+          "p99": 158.6,
+          "worstPercentMean": 158.6,
+          "max": 158.6
+        },
+        "triggerToFirstObservedFrameMs": 624.9,
+        "heapMiB": 5.1
+      },
+      "decisive": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 24.2,
+        "movingFps": 10.7,
+        "frameMs": {
+          "n": 80,
+          "mean": 41.4,
+          "median": 17.5,
+          "p99": 227.7,
+          "worstPercentMean": 227.7,
+          "max": 227.7
+        },
+        "triggerToFirstObservedFrameMs": 195,
+        "heapMiB": 4.8
+      },
+      "result": {
+        "initial": [
+          1053,
+          861
+        ],
+        "raster": [
+          1053,
+          861
+        ],
+        "fps": 25.3,
+        "movingFps": 12.5,
+        "frameMs": {
+          "n": 83,
+          "mean": 39.5,
+          "median": 17.7,
+          "p99": 181,
+          "worstPercentMean": 181,
+          "max": 181
+        },
+        "triggerToFirstObservedFrameMs": 1359.7,
+        "heapMiB": 5.2
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 20.9,
+        "median": 15,
+        "p99": 102.1,
+        "worstPercentMean": 102.1,
+        "max": 102.1
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 63.2,
+        "median": 41.6,
+        "p99": 220.7,
+        "worstPercentMean": 220.7,
+        "max": 220.7
+      },
+      "clockOffset": 6.1
+    },
+    {
+      "name": "uhd",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 2,
+      "quality": "auto",
+      "slow": false,
+      "cold": {
+        "firstContent": 460,
+        "lobby": 1435.6,
+        "loaded": 980.3,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          2458,
+          1948
+        ],
+        "raster": [
+          2458,
+          1948
+        ],
+        "fps": 58.9,
+        "movingFps": null,
+        "frameMs": {
+          "n": 182,
+          "mean": 17,
+          "median": 16.8,
+          "p99": 52.6,
+          "worstPercentMean": 59.4,
+          "max": 66.1
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 5.8,
+        "paints": 0,
+        "lastPaintAgeMs": 4972
+      },
+      "opening": {
+        "initial": [
+          2526,
+          1618
+        ],
+        "raster": [
+          2526,
+          1618
+        ],
+        "fps": 14.8,
+        "movingFps": 3.8,
+        "frameMs": {
+          "n": 48,
+          "mean": 67.6,
+          "median": 17.1,
+          "p99": 458.1,
+          "worstPercentMean": 458.1,
+          "max": 458.1
+        },
+        "triggerToFirstObservedFrameMs": 2890.1,
+        "heapMiB": 3.3
+      },
+      "decisive": {
+        "initial": [
+          2526,
+          1618
+        ],
+        "raster": [
+          1686,
+          1080
+        ],
+        "fps": 21.6,
+        "movingFps": 6.8,
+        "frameMs": {
+          "n": 70,
+          "mean": 46.4,
+          "median": 17.8,
+          "p99": 378.9,
+          "worstPercentMean": 378.9,
+          "max": 378.9
+        },
+        "triggerToFirstObservedFrameMs": 836.4,
+        "heapMiB": 3.9
+      },
+      "result": {
+        "initial": [
+          1264,
+          1726
+        ],
+        "raster": [
+          1080,
+          1475
+        ],
+        "fps": 14.8,
+        "movingFps": 9.9,
+        "frameMs": {
+          "n": 48,
+          "mean": 67.7,
+          "median": 47.2,
+          "p99": 262.6,
+          "worstPercentMean": 262.6,
+          "max": 262.6
+        },
+        "triggerToFirstObservedFrameMs": 1777,
+        "heapMiB": 4.9
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 20.1,
+        "median": 12.1,
+        "p99": 93.7,
+        "worstPercentMean": 93.7,
+        "max": 93.7
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 134.2,
+        "median": 85.2,
+        "p99": 850.4,
+        "worstPercentMean": 850.4,
+        "max": 850.4
+      },
+      "clockOffset": 38.1
+    },
+    {
+      "name": "uhd-max",
+      "width": 1920,
+      "height": 1080,
+      "dpr": 2,
+      "quality": "max",
+      "slow": false,
+      "cold": {
+        "firstContent": 848,
+        "lobby": 1628.8,
+        "loaded": 1039.5,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          2458,
+          1948
+        ],
+        "raster": [
+          2458,
+          1948
+        ],
+        "fps": 29.6,
+        "movingFps": null,
+        "frameMs": {
+          "n": 83,
+          "mean": 33.8,
+          "median": 16.6,
+          "p99": 922.6,
+          "worstPercentMean": 922.6,
+          "max": 922.6
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 4.4,
+        "paints": 0,
+        "lastPaintAgeMs": 4043
+      },
+      "opening": {
+        "initial": [
+          2526,
+          1618
+        ],
+        "raster": [
+          2526,
+          1618
+        ],
+        "fps": 0.9,
+        "movingFps": 0.9,
+        "frameMs": {
+          "n": 3,
+          "mean": 1154,
+          "median": 1056,
+          "p99": 1439.1,
+          "worstPercentMean": 1439.1,
+          "max": 1439.1
+        },
+        "triggerToFirstObservedFrameMs": 4755.5,
+        "heapMiB": 4.2
+      },
+      "decisive": {
+        "initial": [
+          2526,
+          1618
+        ],
+        "raster": [
+          2526,
+          1618
+        ],
+        "fps": 54.2,
+        "movingFps": null,
+        "frameMs": {
+          "n": 176,
+          "mean": 18.4,
+          "median": 16.3,
+          "p99": 104.5,
+          "worstPercentMean": 116.5,
+          "max": 128.5
+        },
+        "triggerToFirstObservedFrameMs": 6562,
+        "heapMiB": 4.6
+      },
+      "result": {
+        "initial": [
+          1264,
+          1726
+        ],
+        "raster": [
+          1264,
+          1726
+        ],
+        "fps": 17.5,
+        "movingFps": 2,
+        "frameMs": {
+          "n": 52,
+          "mean": 57.3,
+          "median": 16.7,
+          "p99": 650.7,
+          "worstPercentMean": 650.7,
+          "max": 650.7
+        },
+        "triggerToFirstObservedFrameMs": 3792.4,
+        "heapMiB": 4.5
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 32.2,
+        "median": 14.9,
+        "p99": 115.7,
+        "worstPercentMean": 115.7,
+        "max": 115.7
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 408.8,
+        "median": 150.6,
+        "p99": 3022.6,
+        "worstPercentMean": 3022.6,
+        "max": 3022.6
+      },
+      "clockOffset": 14.8
+    },
+    {
+      "name": "slow-phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "quality": "auto",
+      "slow": true,
+      "cold": {
+        "firstContent": 696,
+        "lobby": 3364.2,
+        "loaded": 3746.3,
+        "document": 1966,
+        "resources": 390089
+      },
+      "title": {
+        "initial": [
+          780,
+          676
+        ],
+        "raster": [
+          780,
+          676
+        ],
+        "fps": 59.6,
+        "movingFps": null,
+        "frameMs": {
+          "n": 188,
+          "mean": 16.8,
+          "median": 16.7,
+          "p99": 34.6,
+          "worstPercentMean": 38.7,
+          "max": 42.7
+        },
+        "triggerToFirstObservedFrameMs": null,
+        "heapMiB": 5.2,
+        "paints": 0,
+        "lastPaintAgeMs": 3397
+      },
+      "opening": {
+        "initial": [
+          702,
+          574
+        ],
+        "raster": [
+          702,
+          574
+        ],
+        "fps": 33.9,
+        "movingFps": 22.4,
+        "frameMs": {
+          "n": 110,
+          "mean": 29.5,
+          "median": 20,
+          "p99": 154.1,
+          "worstPercentMean": 173.8,
+          "max": 193.5
+        },
+        "triggerToFirstObservedFrameMs": 925.5,
+        "heapMiB": 4.1
+      },
+      "decisive": {
+        "initial": [
+          702,
+          574
+        ],
+        "raster": [
+          702,
+          574
+        ],
+        "fps": 47.7,
+        "movingFps": 43.1,
+        "frameMs": {
+          "n": 155,
+          "mean": 21,
+          "median": 17.1,
+          "p99": 90,
+          "worstPercentMean": 122.1,
+          "max": 154.2
+        },
+        "triggerToFirstObservedFrameMs": 131.7,
+        "heapMiB": 5.1
+      },
+      "result": {
+        "initial": [
+          702,
+          574
+        ],
+        "raster": [
+          702,
+          574
+        ],
+        "fps": 47.1,
+        "movingFps": 42.7,
+        "frameMs": {
+          "n": 153,
+          "mean": 21.2,
+          "median": 17.6,
+          "p99": 63.7,
+          "worstPercentMean": 90.9,
+          "max": 118.2
+        },
+        "triggerToFirstObservedFrameMs": 643.2,
+        "heapMiB": 5
+      },
+      "inputQueueMs": {
+        "n": 39,
+        "mean": 39.3,
+        "median": 17.6,
+        "p99": 222,
+        "worstPercentMean": 222,
+        "max": 222
+      },
+      "inputToFrameMs": {
+        "n": 39,
+        "mean": 87.8,
+        "median": 59.2,
+        "p99": 307.1,
+        "worstPercentMean": 307.1,
+        "max": 307.1
+      },
+      "clockOffset": 17.7
+    }
+  ]
+}

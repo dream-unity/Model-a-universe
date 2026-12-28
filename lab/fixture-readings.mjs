@@ -1,7 +1,9 @@
 // Development fixtures only. Each instrument supplies raw placements or edits.
 // The host sequences ordinary editor graphs over those inputs. It never gives
 // the graphs the simulator's predicted answer or a campaign identifier.
-import assert from 'node:assert/strict'
+function requireTest(valid,message='Invalid experiment'){
+  if(!valid)throw new RangeError(message)
+}
 import {build} from './notation.mjs'
 import {compile} from '../src/model.mjs'
 import {gardenSites,pearlDepth,room,buds,voice,lattice,sameOrganism} from './fixtures.mjs'
@@ -88,13 +90,13 @@ function program(graphs,template){
   const compiled={}
   for(const [name,expr] of Object.entries(template)){
     const graph=graphs[name],editor=compile(graph)
-    assert.ok(editor.valid,name+' is incomplete')
+    requireTest(editor.valid,name+' is incomplete')
     const intermediate=typeof expr==='string'?null:graph.rows.find(row=>row.id===graph.out)?.a
-    if(typeof expr!=='string')assert.ok(editor.active.has(intermediate),name+' needs a quantity row')
+    if(typeof expr!=='string')requireTest(editor.active.has(intermediate),name+' needs a quantity row')
     compiled[name]=(...inputs)=>{
       const answer=editor.run(inputs,!!intermediate)
       const value=intermediate?answer.trace[intermediate]:answer.result
-      assert.ok(Number.isSafeInteger(value),name+' needs an integer result')
+      requireTest(Number.isSafeInteger(value),name+' needs an integer result')
       return value
     }
   }
@@ -103,7 +105,7 @@ function program(graphs,template){
 
 function tenths(point){
   return point.map(n=>{
-    assert.ok(Number.isSafeInteger(n*10),'Place this instrument on a tenth-unit mark')
+    requireTest(Number.isSafeInteger(n*10),'Place this instrument on a tenth-unit mark')
     return n*10
   })
 }
@@ -114,11 +116,11 @@ function gardenPrediction(p,actions){
   })
   const place=[0,1,2,3],memory=[0,0,0,0]
   for(const [bud,site] of actions){
-    assert.ok(Number.isInteger(bud)&&bud>=0&&bud<4,'Choose a bud')
+    requireTest(Number.isInteger(bud)&&bud>=0&&bud<4,'Choose a bud')
     const from=areas[place[bud]]
     if(site===undefined)memory[from]=p.touch(memory[from])
     else{
-      assert.ok(areas[site]!==undefined&&!place.includes(site),'Move to an empty garden site')
+      requireTest(areas[site]!==undefined&&!place.includes(site),'Move to an empty garden site')
       place[bud]=site
       memory[from]=p.retain(memory[from],Number(place.some(i=>areas[i]===from)))
     }
@@ -144,20 +146,20 @@ function weightPrediction(p,seals){
     total=p.add(total,1)
     accepted=p.add(accepted,contains(target))
   }
-  assert.ok(total>0,'A seal must leave a possible arrangement')
+  requireTest(total>0,'A seal must leave a possible arrangement')
   return [accepted,total]
 }
 function orchardPrediction(p,edits){
   const swaps=new Map()
   for(const [id,op] of edits){
-    assert.ok(op==='swap'&&/^[AB][0-4]$/.test(id),'This reading covers port swaps along the two chains')
+    requireTest(op==='swap'&&/^[AB][0-4]$/.test(id),'This reading covers port swaps along the two chains')
     swaps.set(id,p.toggle(swaps.get(id)??0))
   }
   // In the original layout a wrong exit leads to X or Y. Neither sink
   // can ever reach frost. Keep the self-loop on each terminal chamber.
   const advance=(chain,i,port)=>{
     const next=p.step(i,port,swaps.get(chain+i)??0)
-    assert.ok(next>=-1&&next<=4,'A stage must name a chamber or the clear sink')
+    requireTest(next>=-1&&next<=4,'A stage must name a chamber or the clear sink')
     return next
   }
   function shortest(chain){
@@ -194,9 +196,9 @@ export function predict(id,graphs,input){
 const fractionTest=compile(build('(= (* x h) (* y z))'))
 export function equivalent(id,a,b){
   if(id!=='lattice')return a===b
-  for(const pair of [a,b])assert.ok(Array.isArray(pair)&&pair.length===2&&pair.every(Number.isSafeInteger)&&pair[1]>0)
+  for(const pair of [a,b])requireTest(Array.isArray(pair)&&pair.length===2&&pair.every(Number.isSafeInteger)&&pair[1]>0)
   const answer=fractionTest.run([...a,...b]).result
-  assert.notEqual(answer,null,'Fraction comparison exceeds the editor range')
+  requireTest(answer!==null,'Fraction comparison exceeds the editor range')
   return answer===1
 }
 
@@ -211,20 +213,20 @@ const observe={
   orchard:edits=>sameOrganism('A0','B0',edits)
 }
 const sealed=new WeakSet()
-export function seal(id,graphs=readings(id)){
-  const [opening,probe]=examples[id]
-  assert.equal(graphs.length,2)
+export function seal(id,graphs=readings(id),change=examples[id][1]){
+  const opening=examples[id][0],probe=structuredClone(change)
+  requireTest(graphs.length===2)
   const shared=predict(id,graphs,opening)
   const common=observe[id](opening)
-  assert.ok(shared.every(v=>equivalent(id,v,common)),id+' must fit the opening')
+  requireTest(shared.every(v=>equivalent(id,v,common)),id+' must fit the opening')
   const forecasts=predict(id,graphs,probe)
-  assert.ok(!equivalent(id,...forecasts),id+' needs a separating test')
+  requireTest(!equivalent(id,...forecasts),id+' needs a separating test')
   const record=freeze({id,graphs:structuredClone(graphs),opening,common,shared,probe,forecasts})
   sealed.add(record)
   return record
 }
 export function reveal(record){
-  assert.ok(sealed.has(record),'Seal predictions before testing the changed case')
+  requireTest(sealed.has(record),'Seal predictions before testing the changed case')
   const {id,probe,forecasts}=record
   const observed=observe[id](probe)
   return freeze({observed,matches:forecasts.map(value=>equivalent(id,value,observed))})

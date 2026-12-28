@@ -34,6 +34,9 @@ Use `npm ci` to install the pinned development tools. Only development, bundling
 | `npm run test:browser` | Desktop and touch interaction, sealed reload, fieldbook, practice and resumption |
 | `npm run test:paths` | A drawn solution, keyboard input, high contrast, practice and a preserved wrong result |
 | `npm run test:access` | Six screen sizes, lost and muted audio, controls and layout |
+| `npm run fixtures` | Open the six reserved instruments at [the development server](http://127.0.0.1:4174/), on a separate port |
+| `npm run test:fixtures` | Exercise the six development instruments at 1366 and 360 pixels |
+| `npm run test:transfer` | Two archived investigations, proof recall, model transfer and paired rendering |
 | `npm run test:performance` | Cold start, input, memory, frame timing and audio-clock measurements |
 | `npm run test:editor` | Two ordinary editor constructions for every candidate, in isolated queues |
 | `npm run test:journey` | All 110 results in one offline profile, with normal draws, reloads and a return through fixed sessions |

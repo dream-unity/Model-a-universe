@@ -11,7 +11,7 @@
     "start": "node tools/serve.mjs",
     "author": "node tools/author.mjs",
     "check:brief": "node test/Model-a-Universe-Checks.mjs ./test/adapter.mjs",
-    "test": "node --test test/*.test.mjs && npm run check:brief",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs && npm run check:brief",
     "test:browser": "node test/browser.mjs",
     "build": "node tools/build.mjs",
     "test:editor": "node test/editor-browser.mjs",
@@ -22,7 +22,10 @@
     "test:access": "node test/access-browser.mjs",
     "test:paths": "node test/paths-browser.mjs",
     "test:performance": "node test/performance.mjs",
-    "test:smoke": "npm run test:browser && npm run test:paths && npm run test:access && npm run test:scene"
+    "fixtures": "node tools/fixtures.mjs",
+    "test:fixtures": "node test/workshop-browser.mjs",
+    "test:transfer": "node test/transfer-browser.mjs",
+    "test:smoke": "npm run test:browser && npm run test:paths && npm run test:access && npm run test:scene && npm run test:transfer"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

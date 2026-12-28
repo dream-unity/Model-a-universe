@@ -33,6 +33,12 @@ function stats(values){
 function probe(){
   const meter=window.metrics={inputs:[],events:[],audio:[]}
   const mark=()=>performance.now()
+  meter.titles=[]
+  const draw=CanvasRenderingContext2D.prototype.drawImage
+  CanvasRenderingContext2D.prototype.drawImage=function(...args){
+    if(this.canvas.id==='hero')meter.titles.push(mark())
+    return draw.apply(this,args)
+  }
   // Input timestamp, start of event handling, next frame callback. This
   // excludes display scan-out and native device latency.
   document.addEventListener('pointerdown',e=>{
@@ -119,7 +125,12 @@ for(const [name,width,height,dpr,mobile,quality,slow] of profiles){
   }))
   for(const key in cold)if(cold[key]!=null)cold[key]=round(cold[key])
   await hit('settings');await set('[data-pref=quality]',quality);await hit('close')
+  const before=await page.evaluate(()=>window.metrics.titles.length)
   const title=await measure(page,'#hero',3200)
+  Object.assign(title,await page.evaluate(before=>{
+    const times=window.metrics.titles
+    return {paints:times.length-before,lastPaintAgeMs:Math.round(performance.now()-times.at(-1))}
+  },before))
   await hit('begin');await wait('pin:0')
   const opening=await measure(page,'#space',3250)
   await hit('homeCam');await hit('pin:0');await hit('pin:1');await hit('glyph:0');await hit('question:1');await hit('tab:1')
