@@ -12,9 +12,9 @@ With Node.js 20 or newer in a checkout, run `npm start` and open [the local game
 
 1. Pick **Adaptive** or **Fixed**. Adaptive begins at level 1. Five consecutive correct or incorrect results move one level up or down, clearing the run even at a limit. Fixed lets you choose any level and keeps adaptive progress separate.
 2. Orbit the event. Use the direction controls at the edge of the viewport to change one placement. Each experiment starts from reset, including the indicated preparation where present.
-3. Pin two moments and name a difference. In **Compare**, draw regions or add steps for two readings. Give each one an event output. Try moving a control before running the experiment. Seal the predictions where they disagree.
+3. Pin two moments and name a difference. In **Compare**, choose **Define a mark from a recording** for a guided start. You can also draw regions or add steps for two readings. Give each one an event output. Try moving a control before running the experiment. Seal the predictions where they disagree.
 4. **Model** lets you reuse a reading, combine ideas or build from scratch. Inspect each step and replay past experiments. **Test** asks for two forecasts and a separate intervention. Nothing is scored until you confirm a complete submission.
-5. Inspect the first difference, try a revision, or explore an invariant after a pass. **Fieldbook** keeps recordings, notes and earned results in the current browser. A return through review is always practice.
+5. Inspect the first difference, try a revision, or explore an invariant after a pass. After a match, **Intervene** pauses the opening before the effect. Change the focus, run it and replay **Before & after** from the saved record. **Fieldbook** keeps recordings, notes and earned results in the current browser. A return through review is always practice.
 
 The settings include an equivalent visual trace for sound, reduced motion, contrast, volume and maximum quality. Camera actions are passive. Time and speed do not affect credit.
 
@@ -59,6 +59,7 @@ Current worlds have a finite preparation and settling horizon. Each model is che
 - [Originality register](docs/register.md) and [recorded investigation](docs/investigation.json)
 - [Storage and continuity](docs/continuity.md), [sensory tests](docs/sensory.md) and [six reserved simulations](docs/fixtures.md)
 - [Close comparisons](docs/close-matches.md), [classification tests](docs/recode.md), [two-way transfers](docs/quotient.md) and [scene measurements](docs/scene.md)
+- [Separating experiments](docs/experiments.md) and [tests for genuinely different readings](docs/distinctions.md)
 - [Tracer experiments](docs/witness.md) and [upper-level investigations](docs/high.md)
 - [Perception investigations](docs/perception.md) and [interaction investigations](docs/interactions.md)
 

@@ -364,3 +364,8 @@ details>summary{cursor:pointer}
 .dual #secondCaption{left:calc(50% + 1.25vw)}
 .dual #reading,.dual #secondReading{font:1.35rem/1.1 var(--serif);color:var(--gild)}
 .dual + .transport + #place .frozen span{font-size:.79rem}
+/* Keep depth and the lower edge of the chamber visible behind the switches. */
+@media(max-width:900px),(max-height:780px){
+  .viewport:has(#compareView:not([hidden])) + .transport{margin-top:3.65rem}
+  .play #compareView{bottom:-3.6rem}
+}

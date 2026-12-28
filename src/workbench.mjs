@@ -60,9 +60,10 @@ function editor(w,d,p,model,mask,editorState){
   const jump=editorState.scaffold&&p.rows.length>=2?
     `<div class="puzzle">${muted('Find the missing input, reorder your marks and discard unused steps. Independent steps may stay in either order.')}
       ${btn('restorePuzzle','Restore my steps','textbtn')}${btn('acceptPuzzle','Keep this version','textbtn')}</div>`:''
-  return `${ruleKey(w)}<div class="rowList">${rows||`<div class="blank">${icon('split',24)}<p>Start with a mark. Choose what it reads and the relationship it tests.</p></div>`}</div>
+  return `${ruleKey(w)}<div class="rowList">${rows||`<div class="blank">${icon('split',24)}<p>Choose Add step to work freely, or define a mark from one recording, one choice at a time.</p></div>`}</div>
   <div class="between addstep">${btn('row',icon('plus',16)+' Add step','secondary','aria-label="Add step"')}${p.rows.length>1&&!editorState.scaffold?btn('shuffle','Untangle steps','textbtn'):''}
     ${ib('undo','undo','Undo edit','',disabled(!editorState.undo.length))}</div>
+  ${btn('define',icon('pin',15)+' Define a mark from a recording','secondary full')}
   ${mask?btn('toggleTrace','Show a trace to draw on a map','textbtn'):btn('map',icon('layers',16)+' Draw a region','secondary full')}
   ${jump}
   ${p.rows.length?`<div class="outputs"><label>Event output<select data-output="out">${optionsFor(p.out,'',true)}</select></label>${w.shield&&model?`<label>Rim output<select data-output="guard">${optionsFor(p.guard,'',true)}</select></label>`:''}</div>

@@ -1,6 +1,7 @@
 import {$,$$,btn,esc,icon,showSheet,notify,landing,topbar,pressed,options} from './ui.mjs'
 import {separation,noteComparison,explanation} from './separation.mjs'
 import {openEvidence} from './evidence-view.mjs'
+import {openDefinition} from './definition-view.mjs'
 import {openMap} from './map-view.mjs'
 import {openWitness} from './witness-view.mjs'
 import {arm,capture,replay} from './redirect.mjs'
@@ -305,6 +306,18 @@ async function handle(parts,target){
         <p class="hint">This compares your own predictions only. It reveals no new event.</p>
         ${btn('close','Return to readings','primary full')}
         ${info.kind==='unresolved'&&!practice?btn('confirm:ambiguous','Flag for unscored review','secondary full'):''}`)
+      break
+    }
+    case 'define':{
+      stage.pause()
+      if(stage.hasPair())stage.action(['exitPair'])
+      if(!draft.help.includes('definition')){draft.help.push('definition');save()}
+      openDefinition(world,draft,program(),stage.masking(),audio,p=>{
+        close()
+        s().open=new Set([p.out])
+        mutate(()=>replaceProgram(p))
+        focusStep(p.out)
+      })
       break
     }
     case 'map':{

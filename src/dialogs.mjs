@@ -42,6 +42,7 @@ export function manual(){
   showSheet('From a mark to a rule',`<div class="prose">
     <p>Click <b>Add step</b>. Name a mark and pick a relationship. For each input, choose a direction, an earlier pulse, a number or one of your own marks. A mark follows whichever case you inspect.</p>
     <p>Try a reversible example. Choose <b>Use</b> with any input. Move that direction and watch the number at the end of the row. Press <b>Undo</b> to remove the step again.</p>
+    <p><b>Define a mark from a recording</b> walks you through one choice at a time. Pick a setting to compare, then keep it fixed or make it follow another direction. Test the meaning on your recordings and edit or undo it as a group.</p>
     <p><b>Draw a region</b> makes marks from two corners. Choose a plane, then extend the region through other slices or keep it on one. You can combine regions, turn them inside out and edit all the resulting steps.</p>
     <p>Make a new step that uses the first. You can rearrange rows freely. They refer to each other by identity, so changing a name never changes the result. A loop or missing input gives “?”.</p>
     <p>Choose the step that will predict the event. Comparisons give <b>1</b> for true and <b>0</b> for false. A negative value is still present. “Keep if true” returns its second input if its first is nonzero, else zero. Remainder uses absolute sizes. Division by zero gives “?”.</p>
@@ -77,6 +78,7 @@ export function fieldbook(state,active=false){
   const experiments=stats.reduce((n,t)=>n+(t.draft?.events?.filter(e=>e.kind==='reveal').length||0),0)
   const mental=complete.filter(t=>t.draft?.transfer?.mind)
   const held=mental.filter(t=>t.draft.transfer.mind.answer===t.draft.transfer.mind.actual.result).length
+  const guided=complete.filter(t=>t.submission?.answers?.help?.includes('definition')).length
   const guidance=complete.filter(t=>t.submission?.answers?.help?.includes('editor')).length
   const summary=complete.filter(t=>t.verdict.result>0).length+' discoveries · '+complete.length+' submitted'
   const choices=stats.map((t,i)=>[i,('Level '+t.level+' · '+(t.draft?.mark||'Untitled')+' · '+(i+1))])
@@ -85,7 +87,7 @@ export function fieldbook(state,active=false){
     ${stats.length?`<details class="fold"><summary>How I investigate</summary>
       <p>${experiments} sealed experiments · ${practiceCorrections} corrections that passed in practice</p>
       <p>${held} of ${mental.length} latest mental rehearsals matched the outcome. ${complete.filter(t=>t.draft?.transfer?.proof).length} investigations include a tested claim.</p>
-      <p class="hint">You opened the editor guide in ${guidance} of ${complete.length} submitted investigations. Ordinary guidance and accessibility settings have no effect on credit.</p></details>`:''}
+      <p class="hint">In ${complete.length} submitted investigations you opened the editor guide in ${guidance} and the guided mark builder in ${guided}. Ordinary guidance and accessibility settings have no effect on credit.</p></details>`:''}
     ${current?btn('leaveReview',icon('arrow')+' Return to live investigation','primary full'):''}
     ${!all.length?'<p class="hint">When you finish, skip or leave an investigation, its recordings and marks will appear here.</p>':''}
     ${!state.session&&all.length>1?`<details class="fold"><summary>Compare two investigations</summary>
