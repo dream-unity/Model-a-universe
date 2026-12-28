@@ -360,7 +360,7 @@ details>summary{cursor:pointer}
 @media(max-width:680px){.mapLayout{display:block}.mapLayout .textbtn{font-size:.85rem}}
 /* Matched camera and clock on wide screens. Narrow views switch at the same instant. */
 .dual #space,.dual #secondSpace{width:50%;touch-action:none;cursor:grab}
-.dual #secondSpace{position:absolute;inset:0 0 0 50%;border-left:1px solid var(--rule)}
+.dual #secondSpace{position:absolute;inset:0 0 0 50%;box-shadow:-1px 0 0 var(--rule)}
 .dual #secondCaption{left:calc(50% + 1.25vw)}
 .dual #reading,.dual #secondReading{font:1.35rem/1.1 var(--serif);color:var(--gild)}
 .dual + .transport + #place .frozen span{font-size:.79rem}

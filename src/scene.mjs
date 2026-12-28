@@ -710,6 +710,7 @@ export function createScene(canvas, options={}) {
   let skyKey='', meshKey='', scale=1, level=1
   const origin=performance.now()
   let previous=0, samples=0, cost=0, recovery=0, step=0
+  let slowTitle=0,posterTime=null
   const steps=[1200,1620,2160,Infinity]
   const attempted=new Set()
 
@@ -756,10 +757,10 @@ export function createScene(canvas, options={}) {
     const w=canvas.clientWidth, h=canvas.clientHeight
     if (w<1||h<1)return
     const dpr=window.devicePixelRatio || 1
-    const fixedTitle=o.hero&&!o.motion
+    const fixedTitle=o.hero&&(!o.motion||posterTime!=null)
     const tier=o.quality==='max'||(fixedTitle&&dpr>1.15)?2:fixedTitle?1:level
     const detail=max(0,tier)
-    const limit=o.hero&&o.motion&&o.quality!=='max'?min(steps[step],cap(tier)):cap(tier)
+    const limit=o.hero&&!fixedTitle&&o.quality!=='max'?min(steps[step],cap(tier)):cap(tier)
     const ratio=min(dpr,8192/max(w,h),sqrt(16777216/(w*h)),limit/min(w,h))
     const W=Math.round(w*ratio), H=Math.round(h*ratio)
     // Geometry is independent of both pixel density and palette. The sky
@@ -821,22 +822,35 @@ export function createScene(canvas, options={}) {
     if(o.hero)heroPicture(c,construction,now/1000,scale)
     else observation(c,o,construction,camera(o,min(w,h),scale))
     c.restore()
+    o.onPresent?.()
   }
   function tick(now) {
     raf=0
     if(dead || !o.hero || !o.motion)return
+    if(posterTime!=null)return
     if(!document.hidden){
+      // A decorative title must not monopolise input. After repeated very
+      // slow frames at reduced detail (or native maximum), keep a sharp
+      // still of the same scene. This policy never runs during experiments.
+      const elapsed=previous?now-previous:0
+      if(elapsed>80&&(level<=0||o.quality==='max'))slowTitle++
+      else slowTitle=0
+      if(slowTitle>=3){
+        posterTime=max(0,now-origin)
+        paint(posterTime)
+        return
+      }
       budget(now)
       // In a new document the frame timestamp can precede module evaluation.
       paint(max(0,now-origin))
-    }
+    }else{previous=0;slowTitle=0}
     raf=requestAnimationFrame(tick)
   }
   function refresh() {
     if(dead)return
-    const elapsed=o.motion?performance.now()-origin:0
+    const elapsed=o.motion?(posterTime??performance.now()-origin):0
     paint(elapsed)
-    if(o.hero&&o.motion&&!raf)raf=requestAnimationFrame(tick)
+    if(o.hero&&o.motion&&!raf&&posterTime==null)raf=requestAnimationFrame(tick)
   }
   // ResizeObserver initially reports the same rectangle just painted by
   // refresh(). Avoid submitting a second full title raster on that callback.
@@ -855,6 +869,9 @@ export function createScene(canvas, options={}) {
     pick(x,y){return dead?null:pickPosition(canvas.getBoundingClientRect(),o,x,y)},
     plane(){return camera(o,1000,1).plane},
     set(patch) {
+      if((patch.motion!=null&&patch.motion!==o.motion)||(patch.quality&&patch.quality!==o.quality)){
+        slowTitle=0;posterTime=null;previous=0
+      }
       if((patch.quality&&patch.quality!==o.quality)||(patch.hero!=null&&patch.hero!==o.hero)){
         level=1
         attempted.clear()

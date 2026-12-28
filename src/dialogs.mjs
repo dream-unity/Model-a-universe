@@ -102,21 +102,13 @@ export function fieldbook(state,active=false){
     ${state.session?'':Object.entries(state.fixedResults).length?`<details class="fold"><summary>Fixed level results</summary>${Object.entries(state.fixedResults).map(([n,t])=>`<p>Level ${n} · ${t.right} correct · ${t.wrong} incorrect</p>`).join('')}</details>`:''}
   `,'wide')
 }
-export function compareNotes(a,b,catalog){
-  const da=a.submission?.answers||a.draft,db=b.submission?.answers||b.draft
-  const second=catalog.find(w=>w.id===b.worldId&&w.version===b.version)
-  let failure
-  if(da?.model&&db?.events&&second){
-    const proposed=compile(da.model,second)
-    failure=observations(db).find(e=>{
-      const answer=proposed.run(e.v)
-      return answer.result!=null&&answer.result!==e.outcome.result
-    })
-  }
+export function compareNotes(a,b,comparison,reverse){
   const item=(t,d)=>`<div class="compareNote"><small>Level ${t.level}</small><h3>${esc(d?.mark||'Unmarked')}</h3><p>${esc(d?.question||'No question saved')}</p>
     <p class="hint">${esc(t.draft?.notes||d?.notes||'')}</p></div>`
-  showSheet('Between discoveries',`<div class="two">${item(a,da)}${item(b,db)}</div>
+  const direction=(result,index)=>`<h3>${index?'Second model in the first world':'First model in the second world'}</h3>
+    ${result.v?`<p class="hint">${result.recorded?'A recording contradicts this model.':'Both earned models fit their own worlds. A new public experiment separates them here.'}</p>
+      ${btn('crossReplay:'+index,result.recorded?'Replay this disagreement':'Run the comparison','secondary full')}`:`<p class="hint">${esc(result.reason)}</p>`}`
+  showSheet('Between discoveries',`<div class="two">${item(a,a.submission?.answers||a.draft)}${item(b,b.submission?.answers||b.draft)}</div>
     <p>Which question was worth asking again? Which assumption would have misled you?</p>
-    ${failure?`<p class="hint">At ${esc(position(second,failure.v))}, the first model disagrees with the second recording.</p>${btn('crossReplay','Replay this disagreement','secondary full')}`:'<p class="hint">These recordings give no directly comparable disagreement.</p>'}`,'wide')
-  return failure
+    ${direction(comparison,0)}${direction(reverse,1)}`,'wide')
 }

@@ -359,14 +359,16 @@ async function handle(parts,target){
       const i=+$('#left').value,j=+$('#right').value
       if(i===j){$('#right').focus();break}
       const earlier=state.history[i],later=state.history[j]
-      crossInfo={j,earlier,failure:compareNotes(earlier,later,catalog)}
+      const forward=comparisonOf(earlier,later,catalog),reverse=comparisonOf(later,earlier,catalog)
+      crossInfo=[{j,earlier,failure:forward},{j:i,earlier:later,failure:reverse}]
+      compareNotes(earlier,later,forward,reverse)
       break
     }
     case 'crossReplay':{
-      const {j,earlier,failure}=crossInfo
+      const {j,earlier,failure}=crossInfo[+a]
       reviewIndex=j;redraw()
       const p=(earlier.submission?.answers||earlier.draft).model
-      stage.compare(failure.v,failure.outcome,compile(p,world).run(failure.v))
+      stage.compare(failure.v,failure.outcome,compile(p,world).run(failure.v),null,['World','Imported model'])
       break
     }
     case 'confirm':confirmAction(a);break
@@ -513,6 +515,13 @@ async function handle(parts,target){
     case 'addMove':if(insight.moves.length<12)insight.moves.push($('#transform').value);openInsight();break
     case 'dropMove':insight.moves.splice(+a,1);openInsight();break
     case 'proof':prove();break
+    case 'proofReplay':{
+      const witness=draft.transfer?.proof?.full?.first
+      if(!witness)break
+      close();stage.hide(false)
+      stage.compare(witness.v,witness.a,witness.b,witness.q,['Start','Transformed'])
+      break
+    }
     case 'imagine':case 'checkMind':rehearse(cmd==='checkMind');break
   }
 }
@@ -525,7 +534,7 @@ function rememberPrefs(){
   if(stage){stage.pause();stage.refresh(displayed());panel()}
 }
 function update(t){
-  if(t.id==='claim'){insight.flip=t.value==='1';return}
+  if(t.id==='claim'){insight.flip=t.value==='1';$('#proofResult').replaceChildren();return}
   if(t.id==='fixed'){fixedChoice=mode=+t.value;return}
   if(t.dataset.pref){
     prefs[t.dataset.pref]=t.type==='checkbox'?t.checked:t.type==='range'?Number(t.value):t.value
@@ -616,10 +625,11 @@ async function init(){
 }
 init().catch(fail)
 
-import {notation,checkClaim,transforms,transform} from './transfer.mjs'
+import {notation,checkClaim,transforms,transform,comparison as comparisonOf} from './transfer.mjs'
 function openInsight(){
   stage.pause()
-  if(!insight)insight={moves:[],flip:false}
+  const saved=draft.transfer?.proof
+  if(!insight)insight={moves:saved?.sequence?.slice()||[],flip:saved?.flip||false}
   const {model}=displayed(),{active}=compile(model,world)
   const rows=notation(model).filter((item,i)=>active.has(model.rows[i].id))
   showSheet('What must always be true?',`
@@ -631,9 +641,12 @@ function openInsight(){
     <label class="stack">My claim<select id="claim">${options([[0,'The result always stays the same'],[1,'The result always reverses']],+insight.flip)}</select></label>
     ${btn('proof','Check my argument','primary full')}
     <div id="proofResult" aria-live="polite"></div>
+    ${draft.transfer?.mind?`<p class="hint">Last rehearsal · ${draft.transfer.mind.answer===draft.transfer.mind.actual.result?'Matched':'Different'} · You predicted ${esc(effects(world)[draft.transfer.mind.answer])}. The event was ${esc(resultText(world,draft.transfer.mind.actual))}.</p>`:''}
     <label class="stack">What changed your mind?<textarea id="notes" rows="2" maxlength="1200" placeholder="Keep a note in your fieldbook">${esc(draft.notes)}</textarea></label>
     ${btn('imagine','Try a mental rehearsal','secondary full')}
     `,'wide')
+  if(saved&&same(saved.sequence,insight.moves)&&saved.flip===insight.flip)
+    displayProof(checkClaim(world,displayed(),insight.moves,insight.flip))
 }
 function prove(){
   if(!insight.moves.length)insight.moves.push($('#transform').value)
@@ -641,10 +654,12 @@ function prove(){
   const r=checkClaim(world,displayed(),insight.moves.slice(),insight.flip)
   draft.transfer={...draft.transfer,proof:r};save()
   openInsight()
+}
+function displayProof(r){
   const s=r.full
   $('#proofResult').innerHTML=`<div class="prose need"><div>
     <p>Starting from your recordings, the claim holds in ${r.subset.count} of ${r.subset.total} cases.</p>
-    ${s.first?`<p>One counterexample is enough. Try ${esc(position(world,s.first.v))} and then ${esc(position(world,s.first.q))}. The predictions are ${resultText(world,s.first.a)} and ${resultText(world,s.first.b)}.</p>`:
+    ${s.first?`<p>One counterexample is enough. Try ${esc(position(world,s.first.v))} and then ${esc(position(world,s.first.q))}. The predictions are ${resultText(world,s.first.a)} and ${resultText(world,s.first.b)}.</p>${btn('proofReplay','Replay the counterexample','secondary full')}`:
       `<p>Your claim follows for every one of the ${s.total} legal setups. We can prove it here by exhausting the finite space. This says nothing about positions beyond the instrument.</p>`}
     ${s.changed===0?'<p>Your changes cancel everywhere. Try a transformation that moves a point.</p>':''}</div></div>`
 }

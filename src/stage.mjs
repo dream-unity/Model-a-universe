@@ -1,7 +1,7 @@
 import {createScene,outcomes} from './scene.mjs'
 import {schedule,duration,impact,sealAt} from './signal.mjs'
 import {$,btn,ib,icon,options,disabled,pressed,esc} from './ui.mjs'
-import {isReserved,space,beats,same} from './physics.mjs'
+import {isReserved,space,beats,same,outcomeEqual} from './physics.mjs'
 import {view,pending} from './inquiry.mjs'
 
 export const names=['X','Y','Z','H']
@@ -38,10 +38,21 @@ function layout(w){
 export function createStage(container,w,d,prefs,audio,callbacks){
   container.innerHTML=layout(w)
   const canvas=$('#space'), opts=initialView()
-  const scene=createScene(canvas,{hero:false,kind:w.kind,...opts,point:d.v,progress:0,quality:prefs.quality,contrast:prefs.contrast,motion:!prefs.reduce,soundOnly:w.sense==='sound'})
+  let mirror=false
+  function matchFrame(){
+    if(!mirror)return
+    if(second.width!==canvas.width)second.width=canvas.width
+    if(second.height!==canvas.height)second.height=canvas.height
+    const pen=second.getContext('2d')
+    pen.globalCompositeOperation='copy'
+    pen.drawImage(canvas,0,0)
+    pen.globalCompositeOperation='source-over'
+  }
+  const scene=createScene(canvas,{onPresent:matchFrame,hero:false,kind:w.kind,...opts,point:d.v,progress:0,quality:prefs.quality,contrast:prefs.contrast,motion:!prefs.reduce,soundOnly:w.sense==='sound'})
   let time=0,playing=false,rate=1,raf=0,clock=null,prev=null,drag=null,pair=null,model=false
   let lastLabel='',needsRaw=!audio.ready()&&w.sense!=='sight',hide=false,disabledInput=false
   const second=$('#secondSpace'),caption=$('#secondCaption')
+  second.addEventListener('contextrestored',matchFrame)
   let twin=null,sideBySide=false,armed=false
   const wide=matchMedia('(min-width: 1160px)')
   const canSplit=()=>!!pair?.real&&!!pair.other&&w.sense==='sight'&&wide.matches
@@ -50,8 +61,13 @@ export function createStage(container,w,d,prefs,audio,callbacks){
     sideBySide=enabled&&canSplit()
     canvas.parentElement.classList.toggle('dual',sideBySide)
     second.hidden=caption.hidden=!sideBySide
-    if(sideBySide&&!twin)twin=createScene(second,{hero:false,kind:w.kind,...opts,point:active(),progress:0,quality:prefs.quality,contrast:prefs.contrast,motion:!prefs.reduce})
-    if(!sideBySide&&twin){twin.destroy();twin=null;second.width=second.height=1}
+    // Only reuse pixels after both independent runs give the same
+    // position, primary event and rim. Any difference needs two renders.
+    mirror=sideBySide&&!pair.after&&outcomeEqual(pair.real,pair.other)
+    if((!sideBySide||mirror)&&twin){twin.destroy();twin=null}
+    if(mirror)matchFrame()
+    if(sideBySide&&!mirror&&!twin)twin=createScene(second,{hero:false,kind:w.kind,...opts,point:active(),progress:0,quality:prefs.quality,contrast:prefs.contrast,motion:!prefs.reduce})
+    if(!sideBySide)second.width=second.height=1
   }
   function resizePair(){if(pair){split(!model&&canSplit());controls();paint();places()}}
   wide.addEventListener('change',resizePair)
@@ -76,7 +92,10 @@ export function createStage(container,w,d,prefs,audio,callbacks){
       return label
     }
     const label=labelFor(v,o)
-    if(twin)$('#secondReading').textContent=labelFor(pair.after||v,pair.other)
+    if(sideBySide){
+      const secondLabel=labelFor(pair.after||v,pair.other)
+      if($('#secondReading').textContent!==secondLabel)$('#secondReading').textContent=secondLabel
+    }
     if(label!==lastLabel){$('#reading').textContent=label;lastLabel=label}
     $('#timeline').value=String(Math.round(time*100))
     $('#timeline').setAttribute('aria-valuetext',label+' · '+Math.round(time*100)+'%')
@@ -96,7 +115,7 @@ export function createStage(container,w,d,prefs,audio,callbacks){
     const text=playing?'Pause event':time>=1?'Replay event':'Play event'
     b.title=text;b.setAttribute('aria-label',text)
     $('[data-do=sound]').innerHTML=icon(audio.ready()?'sound':'mute')
-    const [left,right]=pair?.after?['Opening','Changed']:['World','My model']
+    const [left,right]=pair?.labels||(pair?.after?['Opening','Changed']:['World','My model'])
     $('[data-do=real]').textContent=left
     $('[data-do=twin]').textContent=right
     caption.firstElementChild.textContent=right
@@ -110,7 +129,7 @@ export function createStage(container,w,d,prefs,audio,callbacks){
   function places(){
     const v=active(),mask=suppressed(),movement=!disabledInput&&!pending(d)&&!pair
     $('#sceneTip').textContent=w.sense==='sound'?(mask?'Play any direction or listen to all of them.':'X · Y · Z '+(w.history?'· H ':'')+'then the event'):w.level===7?'H measures the site. Listen for a trace after the tool leaves.':w.history?'H sets the earlier pulse.':'Tap to place · Drag to orbit'
-    if(pair?.after)$('#sceneTip').textContent='Same preparation · One clock'
+    if(pair?.after)$('#sceneTip').textContent=pair.labels?'Matched viewpoint · One clock':'Same preparation · One clock'
     else if(pair)$('#sceneTip').textContent=w.sense==='sight'?'Matched viewpoint · One clock':'Switch at any instant · Replay to hear the full event'
     else if(armed)$('#sceneTip').textContent='Hold the past fixed · Move the focus'
     const help=w.sense!=='sight'?'<div class="between soundHelp">'+btn('signals',icon('sound',16)+' Signal key','textbtn')+btn('toggleTrace',mask?'Show as trace':needsRaw&&!audio.ready()?'Enable listening':'Listen instead','textbtn')+'</div>':''
@@ -243,8 +262,8 @@ export function createStage(container,w,d,prefs,audio,callbacks){
     hide(on){hide=on;paint()},
     hold(newD){armed=true;time=impact-.01;pause();refresh(newD)},
     reset(){split(false);armed=false;prev=null;model=false;pair=null;time=0;hide=false;pause()},
-    compare(v,real,other,after=null){
-      pair={v,real,other,after};prev=null;model=false;hide=false;armed=false
+    compare(v,real,other,after=null,labels=null){
+      pair={v,real,other,after,labels};prev=null;model=false;hide=false;armed=false
       split(canSplit());refresh(d,true)
     },
     hasPair:()=>!!pair,

@@ -92,3 +92,27 @@ test('the sky omits only transparent margins at native resolution in both orient
   assert.deepEqual(f.transfer(),[2160,3046,0,794,2160,2252,0,794,2160,2252])
   scene.destroy()
 })
+
+test('persistent title pressure parks only the ornament and preserves a sharp, resizable still',t=>{
+  const f=instrument(t)
+  const scene=createScene(f.canvas,{hero:true,quality:'auto'})
+  for(let i=0;i<10;i++)f.tick(120)
+  const still=f.paints()
+  assert.ok(still<10)
+  assert.equal(f.canvas.height,2160)
+  f.resize()
+  f.tick(200)
+  assert.equal(f.paints(),still)
+  f.canvas.clientWidth=1300
+  f.resize()
+  assert.equal(f.canvas.width,2600)
+  assert.equal(f.paints(),still+1)
+  scene.set({hero:false,result:1,progress:0})
+  const before=f.paints()
+  for(let i=0;i<10;i++){
+    f.advance(120)
+    scene.set({progress:.4+i*.04})
+  }
+  assert.equal(f.paints(),before+10)
+  scene.destroy()
+})
