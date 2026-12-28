@@ -101,7 +101,7 @@ export const high = [
 
   entry(9,2,'history',
     'A trace leaves one descendant of its own and makes a signed copy of every ancestor for each unit of its reach. Starting from nothing, read the pulse and then the three spans. A trace may divide only if reading the entire chain backwards leaves the same population.',
-    'Equal first and last reaches always make the two readings agree.',
+    'The starting pulse and the last span need only agree for the population to survive reversal. Unequal ends should always fail.',
     'Keep equal nonzero ends and exchange one interior ancestor. Then find agreement with unequal ends by letting a negative reach erase a generation.',
     (x,y,z,h) => {
       const sequence = [h,x,y,z]
@@ -145,7 +145,7 @@ export const high = [
   entry(9,5,'language',
     'Two distinct lost voices must once have occupied integer positions between −2 and 2. Their combined position survives as the first reading plus the pulse. Their product survives as the other two readings multiplied. The voices return only if both traces can belong to that same pair.',
     'Two distinct real-valued ancestors can always return.',
-    'Keep the sum and make the product require fractional ancestors. Find another pair with a whole-number ancestor outside the audible range. Trade the two sources of the product.',
+    'Keep the sum and make the product require two real ancestors at noninteger positions. Find another pair with a whole-number ancestor outside the audible range. Trade the two sources of the product.',
     (x,y,z,h) => {
       for (let a=-2; a<=2; a++) for (let b=a+1; b<=2; b++) {
         if (a+b === x+h && a*b === y*z) return [true]
@@ -157,7 +157,7 @@ export const high = [
     any(...['1','2','3','(+ 2 2)'].map(allowsGap))),
 
   entry(9,6,'persistence',
-    'A path can bring its beginning into existence. The pulse, then the three signed steps, must fit a vessel that holds zero to two units throughout. A single starting fill must support the whole path. The vessel appears if such a beginning exists.',
+    'A path can bring its beginning into existence. The pulse and then the three signed steps must fit a vessel that holds zero to two units throughout. The vessel appears if at least one initial fill of zero, one or two supports the entire path.',
     'Only the net change needs to fit in the vessel.',
     'Reorder two opposite steps while preserving the net change. Next force the only viable beginning to be full, then empty, while the path visits the same range.',
     (x,y,z,h) => {
@@ -187,7 +187,7 @@ export const high = [
 
   entry(9,8,'transformation',
     'A possible past starts as a left, still or right motion. The first span multiplies it, the second adds its own motion and only direction survives. The third span and the pulse repeat that operation. Run the two-stage relay forever. More than one recurrent motion lets the remote body divide.',
-    'Any two distinct first responses must leave two permanent motions.',
+    'Different responses to left and right after one relay should guarantee two permanent motions.',
     'Find a relay that still distinguishes its inputs once but forgets them on the second pass. Then build a relay that swaps left and right forever with a still middle.',
     (x,y,z,h) => {
       const alive = new Set()
@@ -207,7 +207,7 @@ export const high = [
 
   entry(9,9,'absence',
     'A cause is a span whose removal would extinguish a successful event. Success needs a signed total strictly beyond the pulse. Exactly one such cause may claim the distant form. A team can exceed the pulse and still leave no owner.',
-    'The strongest span is the owner whenever the total clears the pulse.',
+    'When the signed total exceeds the pulse, a uniquely highest span should always own the distant form.',
     'Increase two supporting spans until the leader is dispensable. Next make two spans indispensable together while keeping the same amount of surplus.',
     (x,y,z,h) => {
       const v = [x,y,z]
@@ -236,7 +236,7 @@ export const high = [
 
   entry(9,11,'order',
     'An event may forget surplus beyond either edge of the two-step scale each time two traces fuse. First bind the pulse to the first span. The remaining three traces can then join in either grouping. A difference between the two final readings tears the form apart.',
-    'Any clipped intermediate reading guarantees division.',
+    'After binding the pulse to the first span, any clipping on either possible next addition should guarantee division.',
     'Overrun an edge and keep travelling outwards. Reverse the last step to expose the missing surplus. Then create the loss in the other grouping.',
     (x,y,z,h) => {
       const join = (a,b) => Math.max(-2,Math.min(2,a+b))
@@ -325,7 +325,7 @@ export const high = [
 
   entry(10,6,'scale',
     'A place occupies a signed volume, the product of the three reaches after the same instant has been added to each. Division needs the volume after the pulse to exceed the volume before it. The seal needs the second change in volume to equal or exceed the first change.',
-    'An increase up to the pulse predicts growth over the full interval. Growing always seals the rim.',
+    'Any increase from one beat before the pulse to the pulse itself should guarantee division.',
     'Keep the pulse volume at zero while changing both adjacent volumes. Invert all reaches and the pulse together. Determine which of the two observations survives.',
     (x,y,z,h) => {
       const volume = t => (x+t)*(y+t)*(z+t)
@@ -422,7 +422,7 @@ export const high = [
 
   entry(10,11,'persistence',
     'Three seats carry two independent claims, initially positive at the first and second seat respectively. A forward exchange passes a claim to the second seat of a pair and reverses the one returning to the first. Reverse exchanges undo this. The pulse, then the three spans, exchange seats 12, 23, 31, 12 in order. A positive return of the first claim causes division. The second seat must avoid a negative return of its own claim to seal the rim.',
-    'Only the final positions of the two claims matter. Exchanging twice restores both claims.',
+    'The first claim need only reach its original seat, even with its sign reversed. Exchanging twice should count as a return.',
     'Repeat one exchange twice without moving a third seat. Restore the first claim while sending the second away. Then return the second with its sign reversed.',
     (x,y,z,h) => {
       const seats = [1,2,0]

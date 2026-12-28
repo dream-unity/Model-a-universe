@@ -28,7 +28,7 @@ const crosses=(a,b,c)=>any('(> (- '+a+' '+b+') 2)','(> (- '+b+' '+c+') 2)')
 export const perception=[
   entry(3,1,'balance',
     'A tear can belong to two faces at once. Each pair of spans tears out its signed rectangular area. Tears of opposite sign mend one another across faces. The rim is continuous only if no area is left unpaid.',
-    'The three signed spans themselves must cancel.',
+    'Tears on separate faces cannot cancel. Each rectangular area must vanish on its own.',
     'Use two equal long spans and flip the sign of a short third. Then leave one long span in place and erase the other two together.',
     (x,y,z)=>[x*y+y*z+z*x===0],
     '(zero (+ (* x y) (* z (+ x y))))',
@@ -89,7 +89,7 @@ export const perception=[
 
   entry(3,7,'correspondence',
     'A passage lends two strides. At each stride it offers the first and second signed spans again, even if the traveller already spent one. The passage widens when two choices can land exactly at the depth mark.',
-    'Each of the two offers can be spent only once.',
+    'Every whole depth between taking the smaller offer twice and taking the larger twice is reachable.',
     'Keep a short advance and a long retreat available. Ask first for two advances, then one of each, then an address strictly between those arrivals.',
     (x,y,z)=>[[x,y].some(a=>[x,y].some(b=>a+b===z))],
     any('(= z (* 2 x))','(= z (+ x y))','(= z (* 2 y))'),
@@ -97,7 +97,7 @@ export const perception=[
 
   entry(3,8,'order',
     'Each unit of the first span exchanges the roles of sender and receiver. A still first span leaves the second reading in charge. A wave needs the current sender strictly above the receiver. Reversing a step still exchanges the roles.',
-    'The larger of the last two readings always sends a wave.',
+    'The third reading must exceed the second to send a wave, whatever the first span does.',
     'Freeze the two unequal readings. Use one exchange, two and a backwards exchange. Equalise the readings and repeat.',
     (x,y,z)=>{let a=y,b=z;for(let i=0;i<A(x);i++)[a,b]=[b,a];return [a>b]},
     '(or (and (even x) (> y z)) (and (not (even x)) (< y z)))',
@@ -105,7 +105,7 @@ export const perception=[
 
   entry(3,9,'transformation',
     'A pair destroyed by collision leaves one rung behind. Each first-span unit can collide with one oppositely directed second-span unit. The platform rises only when depth names the exact number of rungs, including none.',
-    'The platform counts the units that survived the collision.',
+    'The number of rungs equals the size of the shorter span, even if both donors move the same way.',
     'Keep the surviving displacement fixed while creating a cancelling pair. Reverse just one donor and move the claim to zero.',
     (x,y,z)=>{let pairs=0;while(x*y<0){x-=S(x);y-=S(y);pairs++}return [pairs===z]},
     '(= z (if (< (* x y) 0) (min (abs x) (abs y))))',
@@ -113,7 +113,7 @@ export const perception=[
 
   entry(3,10,'language',
     'A bud can open only on a truthful last note. The last note claims how many of the three signed counts are positive. The note itself joins the chorus before the claim is checked.',
-    'The last note describes only the first two counts.',
+    'The last note always counts itself once, then adds one for each positive earlier count.',
     'Keep both earlier counts below zero and try silence, then a single positive claim. Let one earlier count turn positive and repeat.',
     (x,y,z)=>[z===[x,y,z].filter(a=>a>0).length],
     '(= z (+ (+ (> x 0) (> y 0)) (> z 0)))',
@@ -129,7 +129,7 @@ export const perception=[
 
   entry(4,1,'history',
     'An unresolved pulse keeps doubling its debt each time a new spatial reading arrives. Add that reading only after the doubling. The coil unwinds if the last reading leaves no debt in either direction.',
-    'Each spatial reading and the pulse pay one another at the same rate.',
+    'Twice the first spatial reading must cancel the second. Neither the initial pulse nor the depth changes that balance.',
     'Move a unit of compensation one place later. Double the late payment and try again. With the same three readings, change which way the first pulse leans.',
     (x,y,z,h)=>{let ledger=h;for(const amount of [x,y,z])ledger=2*ledger+amount;return [ledger===0]},
     '(zero (+ (* 2 '+before+') z))',
@@ -137,7 +137,7 @@ export const perception=[
 
   entry(4,2,'interference',
     'A bud begins in daylight. Every negative reading changes day to night or night to day. A still reading erases the light permanently. Before any reading takes effect, the pulse cancels every exact copy of itself. The bud opens if the light ends in day.',
-    'Silence always erases the light, even when the pulse was also silent.',
+    'Ignore the pulse. A positive product of the three spatial readings keeps the bud in daylight, and any silence erases it.',
     'Use a still reading between two retreats. Compare silence with a positive pulse. Then fill the silence and let a negative pulse cancel just one of two unequal retreats.',
     (x,y,z,h)=>{let day=true;for(const a of [x,y,z])if(a!==h){if(!a)return [false];if(a<0)day=!day}return [day]},
     '(> '+combine('*',axes.map(a=>'(+ (= '+a+' h) (if (!= '+a+' h) '+a+'))'))+' 0)',
@@ -161,7 +161,7 @@ export const perception=[
 
   entry(4,5,'threshold',
     'A gate remembers the pulse as wide only when it was positive. First one reading and then the next can force it wide above the size of depth or narrow below the opposite limit. Between the limits, including both edges, it keeps its previous state.',
-    'Only the most recent reading matters.',
+    'The last reading must exceed the size of depth on its own to leave the gate open.',
     'Hold the last reading inside the quiet band and move the first just across an edge. Let the second force it back. Widen the band until the pulse decides again.',
     (x,y,z,h)=>{let open=h>0;for(const value of [x,y]){if(A(value)>A(z))open=value>0}return [open]},
     intervene('y',intervene('x','(> h 0)')),
@@ -185,7 +185,7 @@ export const perception=[
 
   entry(4,8,'language',
     'A pulse changes what a pair of marks may say together. A negative pulse preserves the smaller name, a positive pulse the larger, and a neutral pulse combines both by addition. An upward spire requires depth to repeat exactly what the pair says.',
-    'A neutral pulse asks for the midpoint between the two names.',
+    'The two names always add together. The pulse cannot change what depth must repeat.',
     'Hold the two marks at unequal positive values and try each pulse. Collapse both marks to one and ask whether the neutral pulse now agrees with either of the others.',
     (x,y,z,h)=>[z===(h<0?m(x,y):h>0?M(x,y):x+y)],
     any(all('(< h 0)','(= z (min x y))'),all('(> h 0)','(= z (max x y))'),all('(zero h)','(= z (+ x y))')),
@@ -193,7 +193,7 @@ export const perception=[
 
   entry(4,9,'order',
     'A division may inherit only a strictly growing sequence of gaps. Read the pulse, then the three positions. A turn back can enlarge a gap even as the signed mark shrinks.',
-    'The marks themselves must increase from the pulse onwards.',
+    'Only the first and final gaps matter. A final gap larger than the first should suffice.',
     'Begin with a repeated mark, reverse a short step with a longer one and keep the gaps growing. Shift just the pulse until the first two gaps tie.',
     (x,y,z,h)=>{const gaps=[A(x-h),A(y-x),A(z-y)];return [gaps[0]<gaps[1]&&gaps[1]<gaps[2]]},
     '(and (< (gap x h) (gap y x)) (< (gap y x) (gap z y)))',

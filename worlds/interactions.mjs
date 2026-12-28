@@ -73,8 +73,8 @@ export const interactions = [
     '(and (= (gap x y) (+ 1 (abs z))) (!= (sign (- y x)) h)))'),
 
   entry(7, 2, 'partition',
-    'Two witnesses facing the same direction make a single body. A third dissolves that body. Two bodies cannot both own the event. A survey adds its own witness even after the surveyor leaves.',
-    'Whichever direction has the largest total reach becomes the body.',
+    'Exactly two witnesses facing the same direction make a body. A third dissolves it. A survey adds its own witness in its direction even after the surveyor leaves. Still witnesses face neither way. The event needs a body on exactly one side.',
+    'Any nonzero sum of the three signed reaches and the survey gives a body to the stronger side.',
     'Lengthen one witness without turning it. Add a fourth to a group of two against one, first to the minority and then to the majority.',
     (x, y, z, h) => {
       const faces = [x, y, z, h]
@@ -87,7 +87,7 @@ export const interactions = [
     '(and (= (+ (+ (nz x) (nz y)) (+ (nz z) (nz h))) 3) (= (abs (+ (+ (sign x) (sign y)) (+ (sign z) (sign h)))) 1)))'),
 
   entry(7, 3, 'order',
-    'A future is released only when its last ancestor cancels. Each depth unit makes a signed number of descendants, then the second span joins them. Both instruments leave one extra ancestor. One writes before reproduction and the other after.',
+    'Begin with the signed depth count. A negative survey adds one ancestor before the first span multiplies that count. Add the second span. A positive survey adds one ancestor now. A future is released exactly when nothing remains.',
     'Both readings add one descendant at the end.',
     'Suppress reproduction and compare the two tools. Then give each ancestor a negative lineage and test whether the earlier instrument reverses its influence.',
     (x, y, z, h) => {
@@ -116,7 +116,7 @@ export const interactions = [
     '(and (!= x y) (or (= z h) (or (= (gap x y) (+ 1 (gap z h))) (and (= (gap z h) 1) (= (gap x y) (+ 2 2))))))'),
 
   entry(7, 5, 'absence',
-    'A voice needs exactly one possible seat. Two invitations reach symmetrically from zero and from depth, and both must cover that seat. Listening from one side cancels every invitation outside that open half. Removing possibilities can create a voice.',
+    'A voice needs exactly one seat on the five-site line. The first span sets the invitation radius around zero and the second around depth, both measured by length. Both invitations must reach the seat. A survey allows only seats strictly on its own side. Removing possibilities can create a voice.',
     'Any common seat suffices, and listening can only weaken a voice.',
     'Give two silent visitors a shared stretch of seats. Listen from the side with just one candidate. Then isolate a single central seat and try both sides.',
     (x, y, z, h) => {
@@ -147,7 +147,7 @@ export const interactions = [
     '(or (and (nz h) (= x (neg h))) (or (and (or h x) (= (+ x y) (neg h))) (and (or (or h x) y) (= (+ (+ x y) z) (neg h)))))'),
 
   entry(7, 7, 'transformation',
-    'A square of depth is paid from the signed area of two spans. Only a surplus can divide. A survey makes each span inherit a signed copy of the other in opposite directions, both using the untouched pair.',
+    'The signed area of two spans must exceed the square of depth to divide. A survey adds the signed survey value times the second span to the first, and subtracts that value times the first span from the second. Both transfers use the untouched pair.',
     'The second inheritance uses the first span after it has already changed.',
     'Give the two spans equal size and inspect the untouched witness after surveying. Mirror just one span. Compare a different-sized pair under both senses of exchange.',
     (x, y, z, h) => [(x + h * y) * (y - h * x) > z * z],
@@ -184,7 +184,7 @@ export const interactions = [
         all('(< '+outward+' '+inward+')', '(< '+outerPlus+' '+outerMinus+')'))),
 
   entry(7, 10, 'substitution',
-    'A beat can belong to two listeners only if the full bundles of three spans can be divided equally between them. A negative reading breaks the first bundle into individual beats. A positive one breaks the second. Neither changes how many beats exist.',
+    'The three span lengths give three bundles of beats. A negative survey breaks the first bundle into individual beats and a positive survey breaks the second. The two listeners need equal, nonempty shares. Any unbroken bundle must go to one listener intact.',
     'Any positive even supply can always be shared.',
     'Try three equal bundles of size two. Compare a lone first bundle with a lone last bundle of the same size. Listen for the change after the measuring tool is gone.',
     (x, y, z, h) => {
@@ -208,7 +208,7 @@ export const interactions = [
 
   entry(7, 11, 'direction',
     'A future belongs to the first direction that speaks. Empty directions pass their right along a cycle. A positive first claim creates the future. The survey leaves the starting right with the previous or next direction.',
-    'The direction with the greatest reach speaks first.',
+    'The most positive claim must outweigh the most negative. Add the highest and lowest signed readings and ask whether the sum is positive.',
     'Give the smallest positive claim the first opportunity. Silence it and pass the right through two absent claims. Change the survey without moving the loudest voice.',
     (x, y, z, h) => {
       const voices = [x, y, z]
@@ -223,7 +223,7 @@ export const interactions = [
 
   entry(8, 1, 'language',
     'The first two spans speak as a pair. Depth speaks with the earlier pulse. Each report names the nearest whole group of three. If hearing both reports together changes the count, the unspoken difference acquires a body. Opposing nonzero reports open the rim.',
-    'If both pairs are too quiet to name a group, their union must be silent too.',
+    'Round each pair to its nearest whole group of three. Any nonzero sum of those two reports should make a body.',
     'Join two positive remnants that are inaudible alone. Move a complete group across one report and keep its remnant while changing whether the rim survives.',
     (x, y, z, h) => {
       const first = x + y, second = z + h
@@ -237,7 +237,7 @@ export const interactions = [
 
   entry(8, 2, 'history',
     'Only an advance beyond every place previously reached creates a new frontier. The pulse adjusts the first stride. Exactly two new frontiers make a passage, and the rim belongs to journeys whose landings never go below the origin.',
-    'Each positive stride makes a new frontier.',
+    'Exactly two positive strides should make a passage, counting the pulse as part of the first stride.',
     'Recover from a retreat without exceeding the previous record. Shift a retreat earlier until it crosses the origin and compare two journeys with the same number of records.',
     (x, y, z, h) => {
       let position = 0, frontier = 0, changes = 0, safe = true
@@ -255,7 +255,7 @@ export const interactions = [
 
   entry(8, 3, 'partition',
     'A parent offers two unsigned names by adding and subtracting its partner. The first parent meets depth and the second meets the pulse. Four births must leave three names for the body to divide. The rim survives only if each parent can still distinguish its own children.',
-    'Any coincidence between two children divides the body and always tears the rim.',
+    'Any coincidence among the four children should divide the body, even if several names coincide.',
     'Make one parent lose a distinction. Restore it while arranging a coincidence across families. Next cause two simultaneous coincidences to test the limit.',
     (x, y, z, h) => {
       const children = (p, q) => [Math.abs(p + q), Math.abs(p - q)]
@@ -268,8 +268,8 @@ export const interactions = [
     '(nz (* (* x z) (* y h)))'),
 
   entry(8, 4, 'threshold',
-    'A vessel begins one step above its pulse. Every span arrives as one whole gift of its size. At three or more it releases a spark, empties and loses any excess. A single spark can divide. The rim survives only if nothing spilled over during any gift.',
-    'Only the total supplied matters because unused gifts can be recovered.',
+    'A vessel begins with one unit plus the signed pulse. Each span arrives as a whole gift of its size. At three or more the vessel releases a spark, empties and loses any excess. Exactly one spark divides the body. The rim survives only if nothing spilled during any gift.',
+    'Unused gifts can be recovered. Adding all gifts to the initial fill should give a single spark for totals of three, four or five.',
     'Exchange a large early gift and a late small one, leaving the supply unchanged. Compare a release that lands on three with one that overfills and then empties.',
     (x, y, z, h) => {
       let stored = h + 1, releases = 0, intact = true
@@ -287,8 +287,8 @@ export const interactions = [
         all('(< '+cup1+' 3)', any('(= '+partial2+' 3)', '(<= '+partial3+' 3)')))),
 
   entry(8, 5, 'correspondence',
-    'Two histories hear the same spans in different roles. Depth multiplies one span and the other joins afterwards. Reverse those roles for the second hearing. A voice exists only when exactly one reply exceeds the old pulse. The rim requires their combined reply to cover both claims.',
-    'The louder reply alone controls the voice and its rim.',
+    'Two histories hear the same spans in different roles. Depth multiplies one span and the other joins afterwards. Reverse those roles for the second hearing. A voice exists exactly when one reply exceeds the old pulse and the other does not. The rim needs the sum of both replies to reach at least twice the pulse.',
+    'The louder reply need only exceed the old pulse for a voice to exist. Both replies could clear it together.',
     'Equalise the two replies without changing their sum. Hold their separation steady and move their centre below the pulse to break the rim without losing the voice.',
     (x, y, z, h) => {
       const first = x * z + y, second = y * z + x
@@ -300,8 +300,8 @@ export const interactions = [
     '(>= (* (+ x y) (+ z 1)) (* 2 h))'),
 
   entry(8, 6, 'invariance',
-    'Two ancestors each leave a straight and a turning claim. Match every claim of the first with every claim of the second. One turn sends the child around the rim. Two turns send it backwards along the straight line. A stronger straight family can divide. A negative turning family breaks the rim.',
-    'The first parent alone decides which family is stronger and the second merely scales the result.',
+    'The first two spans give one parent a straight and a turning claim. Depth and pulse give the other parent its two claims in that order. Multiply every claim of one parent by each claim of the other. Zero turns add to the straight family, one adds to the turning family and two subtract from the straight family. A larger straight magnitude divides the body. A negative turning total breaks the rim.',
+    'The first parent should decide the division alone. Its straight claim must be larger in magnitude than its turning claim.',
     'Start with a parent whose straight claim dominates. Reverse only the last turn, then reverse both claims of one parent. Distinguish a change in the balance of families from a change in the direction of the rim.',
     (x, y, z, h) => {
       const first = [x, y], second = [z, h], family = [0, 0]
@@ -335,8 +335,8 @@ export const interactions = [
         all('(> '+shorter+' 1)', '(= '+stop+' (+ 2 3))'))),
 
   entry(8, 8, 'transformation',
-    'A visitor and its reflection across the prepared depth each petition for the same spherical home of radius two. A division needs exactly one accepted petition. The rim recognises the original visitor even when it cannot distinguish two silhouettes from the front.',
-    'A visible split tells us the original has kept its home.',
+    'A visitor and its reflection across the prepared depth each petition for the same spherical home of radius two. The surface belongs to the home. A division needs exactly one accepted petition. The rim holds exactly when the original visitor enters.',
+    'Only the original visitor entering the home while its reflection stays outside can give a split.',
     'Exchange the visitor and its reflection. The split may persist while the rim changes. Keep both depths fixed and move sideways until one petition fails.',
     (x, y, z, h) => {
       const enters = depth => x * x + y * y + depth * depth <= 4
@@ -350,7 +350,7 @@ export const interactions = [
 
   entry(8, 9, 'persistence',
     'Voices with the same direction overlap until only the stronger survives. Opponents cancel beat for beat. Carry the pulse through each span in turn. A positive survivor can divide, but the rim remembers even one complete annihilation of two living voices.',
-    'All voices add together, so a positive final sum is enough for both the division and the rim.',
+    'All voices, including the pulse, add together. A positive final sum should let the body divide.',
     'Strengthen the weaker of two allies until it becomes the leader. Next bring two opponents to exact cancellation and let the last voice replace them. Recover the same outcome without the lost interval.',
     (x, y, z, h) => {
       let survivor = h, intact = true
@@ -367,8 +367,8 @@ export const interactions = [
     '(not '+any(all('(nz x)', '(zero '+remnant1+')'), all('(nz y)', '(zero '+remnant2+')'), all('(nz z)', '(zero '+remnant3+')'))+')'),
 
   entry(8, 10, 'balance',
-    'A first pool owns one call per unit of reach. A second pool owns the gap between the other reach and the pulse. Each pair drawn across the pools creates a new voice. Two voices including those already in depth can divide. Each new voice may protect one unmatched call.',
-    'Unpaired calls count directly towards the chorus and inherited voices can protect those calls.',
+    'The first pool owns one call per unit of first-span length. The second owns the absolute gap between the second span and the pulse. Fuse one call from each pool until one pool empties. Each fusion creates a new voice. Add one inherited voice per unit of depth magnitude. At least two voices divide the body. The rim holds if each unmatched call can have its own new voice as protector.',
+    'Count each call in either pool and each inherited voice directly. A total of at least two should divide the body.',
     'Create the same chorus once by fusion and once by inheritance. Then add a single call to the larger pool and listen for an unchanged chorus with a broken rim.',
     (x, y, z, h) => {
       let left = Math.abs(x), right = Math.abs(y - h), born = 0
@@ -382,7 +382,7 @@ export const interactions = [
 
   entry(8, 11, 'order',
     'The three spans and then the pulse stand in line. Every earlier voice that stands above a later one requests an exchange. A voice claimed by two exchanges cannot remain single. The rim shields the first voice only while it faces at most one request.',
-    'The number of requested exchanges determines whether any voice must divide.',
+    'Any two or more requested exchanges should force division, even when they share no voice.',
     'Compare two disjoint exchanges with two sharing a voice. Move the shared obligation away from the first voice while preserving a conflict elsewhere.',
     (x, y, z, h) => {
       const line = [x, y, z, h], claims = [0, 0, 0, 0]
